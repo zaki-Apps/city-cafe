@@ -253,6 +253,7 @@ main{background:#dfe3e7}
 #nav button{border-radius:12px;box-shadow:0 3px 0 #b3bac2,0 5px 8px rgba(0,0,0,.12);transition:transform .15s,box-shadow .15s,background .2s}
 #nav button:hover{transform:translateY(-1px)}#nav button:active{transform:translateY(3px);box-shadow:0 0 0 #b3bac2}
 #nav button.on{background:#14532d!important;color:#fff!important;border-color:#14532d!important;box-shadow:0 3px 0 #0a3a1f,0 6px 10px rgba(20,83,45,.4);animation:pop .3s}
+#snd{position:absolute;top:34px;left:10px;z-index:4;width:38px;height:38px;border:0;border-radius:50%;background:rgba(15,23,42,.55);color:#fff;font-size:18px;backdrop-filter:blur(4px);box-shadow:0 3px 8px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -268,7 +269,7 @@ main{background:#dfe3e7}
  <nav id="nav" aria-label="أقسام المنيو"></nav>
 </header>
 
-<section class="xmas" aria-label="أجواء رأس السنة"><div class="garland" id="garland" aria-hidden="true"></div><div id="village" aria-hidden="true"></div><canvas id="x3d" role="img" aria-label="شجرة كريسماس وبابا نويل وغزال بيجر عربة"></canvas></section>
+<section class="xmas" aria-label="أجواء رأس السنة"><div class="garland" id="garland" aria-hidden="true"></div><button type="button" id="snd" aria-label="تشغيل أو إيقاف الصوت">🔊</button><div id="village" aria-hidden="true"></div><canvas id="x3d" role="img" aria-label="شجرة كريسماس وبابا نويل وغزال بيجر عربة"></canvas></section>
 <section class="hero">
  <svg class="tree" viewBox="0 0 160 230" aria-label="شجرة كريسماس" role="img"><polygon points="80,22 128,92 32,92" fill="#1f8a45"/><polygon points="80,58 140,134 20,134" fill="#177a38"/><polygon points="80,98 150,180 10,180" fill="#0f6a2c"/><rect x="70" y="180" width="20" height="22" fill="#6b4a2b"/><polygon class="star" points="80,2 84,14 97,14 87,22 91,35 80,27 69,35 73,22 63,14 76,14" fill="#ffd86b"/><circle class="lt" cx="80" cy="50" r="4.5" fill="#ffd86b"/><circle class="lt" cx="62" cy="88" r="4.5" fill="#fff"/><circle class="lt" cx="98" cy="92" r="4.5" fill="#e0524d"/><circle class="lt" cx="45" cy="128" r="4.5" fill="#ffd86b"/><circle class="lt" cx="80" cy="124" r="4.5" fill="#e0524d"/><circle class="lt" cx="116" cy="130" r="4.5" fill="#fff"/><circle class="lt" cx="30" cy="168" r="4.5" fill="#fff"/><circle class="lt" cx="64" cy="166" r="4.5" fill="#ffd86b"/><circle class="lt" cx="100" cy="168" r="4.5" fill="#e0524d"/><circle class="lt" cx="132" cy="170" r="4.5" fill="#ffd86b"/><rect x="22" y="200" width="26" height="24" rx="2" fill="#e0524d"/><rect x="33" y="200" width="4" height="24" fill="#ffd86b"/><rect x="112" y="206" width="24" height="18" rx="2" fill="#ffd86b"/><rect x="122" y="206" width="4" height="18" fill="#e0524d"/></svg>
  <div class="hero-in">
@@ -448,6 +449,17 @@ inst.onclick=async()=>{
 };
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+/* أصوات النقر (Web Audio: من غير ملفات) */
+const sfx=(()=>{let ac,mute=false;try{mute=localStorage.getItem('cc_mute')==='1'}catch(e){}
+const ctx=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}ac.state==='suspended'&&ac.resume();return ac};
+const tone=(f,d,t0=0,type='sine',v=.12,f2)=>{if(mute)return;const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);f2&&o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)};
+return{click(){tone(900,.07,0,'triangle',.1,500)},
+spin(){let t=0,gap=.045;while(t<4){tone(1400,.03,t,'square',.05);t+=gap;gap*=1.085}},
+win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.28,i*.1,'triangle',.14))},
+lose(){tone(330,.25,0,'sine',.12,220);tone(247,.3,.2,'sine',.1,165)},
+toggle(){mute=!mute;try{localStorage.setItem('cc_mute',mute?'1':'0')}catch(e){}!mute&&this.click();return mute},get muted(){return mute}}})();
+(function(){const b=document.getElementById('snd');if(!b)return;const up=()=>b.textContent=sfx.muted?'🔇':'🔊';up();b.onclick=e=>{e.stopPropagation();sfx.toggle();up()};
+document.addEventListener('click',e=>{if(e.target.closest('#snd'))return;if(e.target.closest('button,a,summary,.it,[data-a]'))sfx.click()},true)})();
 function wal(p){return W0[p]||{s:0,w:[]}}
 function saveW(p,w){W0[p]=w;try{localStorage.setItem('cc_w',JSON.stringify(W0))}catch(e){}}
 function prog(p,amt){const w=wal(p),s=w.s,ok=s>=1000,pct=Math.min(100,s/10);
@@ -466,8 +478,8 @@ PZ.forEach(([t],i)=>{const a=(i*st-90)*Math.PI/180,b=a+st*Math.PI/180;x.fillStyl
 o.querySelector('.x').onclick=()=>o.remove();const go=o.querySelector('.main-btn'),msg=o.querySelector('p');
 go.onclick=()=>{const w=wal(p);if(w.s<1000)return;go.disabled=true;msg.textContent='';let r=Math.random()*100,i=0;while(i<PZ.length-1&&r>=PZ[i][1])r-=PZ[i++][1];
 const ty=PZ[i][2],res={t:PZ[i][0],d:new Date().toLocaleDateString('ar-EG'),win:!ty};w.s-=1000;if(ty==='again')w.s+=1000;else w.w.push(res);saveW(p,w);
-rot=Math.ceil(rot/360)*360+1800-(i+.5)*st;c.style.transform=`rotate(${rot}deg)`;
-setTimeout(()=>{msg.innerHTML=ty==='again'?'<b>🎉 لفة تانية مجانًا!</b>':`<b>${res.win?'مبروك! كسبت '+res.t:res.t}</b><br>${claim(p,res)}`;res.win&&confetti(90);loy();
+rot=Math.ceil(rot/360)*360+1800-(i+.5)*st;c.style.transform=`rotate(${rot}deg)`;sfx.spin();
+setTimeout(()=>{msg.innerHTML=ty==='again'?'<b>🎉 لفة تانية مجانًا!</b>':`<b>${res.win?'مبروك! كسبت '+res.t:res.t}</b><br>${claim(p,res)}`;res.win?(confetti(90),sfx.win()):ty==='again'?sfx.win():sfx.lose();loy();
 if(wal(p).s>=1000){go.disabled=false;go.textContent='لف تاني'}else go.remove()},4200)}}
 renderNav();renderMenu();ui();loy();
 
