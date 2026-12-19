@@ -416,7 +416,7 @@ pn.addEventListener('click',e=>{
  else if(a==='rsend')rsend();
 });
 function bad(id,m){const i=$('#'+id);i.classList.add('bad');$('#e_'+id).textContent=m;return i}
-function send(){
+async function send(){
  const v=id=>(cust[id]||'').trim(),PHN=/^01[0125]\d{8}$/,P=()=>en(v('phone')).replace(/[\s-]/g,'');let f=null;
  if(type==='hall'){if(!/^\d{1,3}$/.test(en(v('table'))))f=bad('table','اكتب رقم الترابيزة بالأرقام.');if(v('phone')&&!PHN.test(P())){const z=bad('phone','رقم الموبايل مش صحيح، سيبه فاضي لو مش عايز.');f=f||z}}
  else{
@@ -425,15 +425,16 @@ function send(){
   if(!PHN.test(P())){const z=bad('phone','اكتب رقم موبايل صحيح من 11 رقم.');f=f||z}
  }
  if(f){f.focus();return}
- const ph=P(),pok=PHN.test(ph);const tot=net(),d=+dsc().toFixed(2);if(pok){const w=wal(ph);w.s+=tot;saveW(ph,w)}last.ph=pok?ph:'';last.amt=tot;
- let m='طلب جديد - CITY CAFE\n';
+ const ph=P(),pok=PHN.test(ph);const tot=net();last.ph=pok?ph:'';last.amt=tot;last.id=0;if(pok&&!API){const w=wal(ph);last.id=Date.now().toString(36).slice(-5).toUpperCase()+(10+Math.floor(Math.random()*90));w.s+=tot;w.o=(w.o||[]).concat({id:last.id,a:tot}).slice(-30);saveW(ph,w)}const win=API&&pok?window.open('about:blank','_blank'):null;
+ if(API&&pok){toast('بنسجّل الأوردر...');try{const r=await api({a:'order',phone:ph,amount:tot,details:cart.map(x=>x.q+'x '+x.n).join('، ')},9000);if(r&&r.ok)last.id=r.id}catch(e){}}
+ let m='طلب جديد - CITY CAFE\n'+(last.id?'رقم الأوردر: #'+last.id+'\n':'');
  if(type==='hall')m+='نوع الطلب: في الصالة\nرقم الترابيزة: '+en(v('table'))+'\n'+(pok?'الموبايل: '+ph+'\n':'');
  else m+='نوع الطلب: دليفري\nالاسم: '+v('name')+'\nالعنوان: '+v('addr')+'\nالتليفون: '+ph+'\n';
  m+='\nتفاصيل الطلب:\n'+cart.map(x=>`${x.q} × ${x.n}${x.z?' ('+x.z+')':''} = ${x.p*x.q} جنيه`).join('\n')+'\n\nالمجموع: '+sub()+' جنيه\nالإجمالي: '+tot+' جنيه';
  if(v('notes'))m+='\nملاحظات: '+v('notes');
  
  done='https://wa.me/'+WA+'?text='+encodeURIComponent(m);
- window.open(done,'_blank','noopener');step='done';view();confetti(30);loy();if(pok&&wal(ph).s>=1000)setTimeout(()=>wheel(ph),900);
+ if(win)win.location.href=done;else if(API&&pok)location.href=done;else window.open(done,'_blank','noopener');step='done';view();confetti(30);if(pok&&API){refresh(ph);[2e4,6e4,12e4].forEach(t=>setTimeout(()=>refresh(ph),t))}else{loy();if(pok&&wal(ph).s>=1000)setTimeout(()=>wheel(ph),900)}
 }
 function rsend(){const R=[['الخدمة',rv.sv],['الأكل',rv.fd],['المشروبات',rv.dr]].filter(x=>x[1]);if(!R.length){$('#e_stars').textContent='اختار النجوم لبند واحد على الأقل.';return}const nm=(cust.rname||'').trim(),tx=(cust.rtext||'').trim();let m='تقييم جديد - CITY CAFE';for(const [t,v] of R)m+='\n'+t+': '+'★'.repeat(v)+'☆'.repeat(5-v)+' ('+v+'/5)';if(nm)m+='\nالاسم: '+nm;if(tx)m+='\nالتعليق: '+tx;window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(m),'_blank','noopener');cust.rtext='';step='rdone';view();persist()}
 
@@ -460,14 +461,19 @@ lose(){tone(330,.25,0,'sine',.12,220);tone(247,.3,.2,'sine',.1,165)},
 toggle(){mute=!mute;try{localStorage.setItem('cc_mute',mute?'1':'0')}catch(e){}!mute&&this.click();return mute},get muted(){return mute}}})();
 (function(){const b=document.getElementById('snd');if(!b)return;const up=()=>b.textContent=sfx.muted?'🔇':'🔊';up();b.onclick=e=>{e.stopPropagation();sfx.toggle();up()};
 document.addEventListener('click',e=>{if(e.target.closest('#snd'))return;if(e.target.closest('button,a,summary,.it,[data-a]'))sfx.click()},true)})();
+const API='https://script.google.com/macros/s/AKfycbzSj_hLvHqbLHO1j2KF20TfSxGa4nJAOK59sWjKqUfz66dOzhaq0bclWe6ABk4i1zdg/exec'; // ← ضع هنا رابط Apps Script (Web app URL)
+async function api(body,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+async function refresh(p){if(!API||!/^01[0125]\d{8}$/.test(p||''))return;try{const r=await api({a:'status',phone:p});if(r.ok)saveW(p,{s:r.credit,w:r.prizes.map(x=>({t:x.prize,d:new Date(x.time).toLocaleDateString('ar-EG'),win:true,code:x.code}))})}catch(e){}loy()}
 function wal(p){return W0[p]||{s:0,w:[]}}
 function saveW(p,w){W0[p]=w;try{localStorage.setItem('cc_w',JSON.stringify(W0))}catch(e){}}
 function prog(p,amt){const w=wal(p),s=w.s,ok=s>=1000,pct=Math.min(100,s/10);
-return`<div class="prog">${amt?`<div>اشتريت بـ <b>${money(amt)}</b></div>`:''}<div>إجمالي مشترياتك: <b>${money(Math.round(s))}</b></div><div class="bar1"><i style="width:${pct}%"></i></div>${ok?'<b>🎉 ليك لفة على عجلة الحظ!</b>':`<div>باقي <b>${money(Math.ceil(1000-s))}</b> وتاخد لفة عجلة الحظ 🎡</div><small>اطلب تاني وقرّب من الجايزة!</small>`}</div>`}
+return`<div class="prog">${amt?(API?(last.id&&p===last.ph?`<div>⏳ أوردرك رقم <b>#${last.id}</b> بقيمة <b>${money(amt)}</b> في انتظار تأكيد الكاشير، وبتتحسب بعد التأكيد</div>`:''):`<div>اشتريت بـ <b>${money(amt)}</b>${last.id?` · أوردر رقم <b>#${last.id}</b>`:''}</div>`):''}<div>مشترياتك المؤكدة: <b>${money(Math.round(s))}</b></div><div class="bar1"><i style="width:${pct}%"></i></div>${ok?'<b>🎉 ليك لفة على عجلة الحظ!</b>':`<div>باقي <b>${money(Math.ceil(1000-s))}</b> وتاخد لفة عجلة الحظ 🎡</div><small>اطلب تاني وقرّب من الجايزة!</small>`}</div>`}
 function loy(){const p=phn(),w=wal(p),ok=w.s>=1000,last1=w.w[w.w.length-1];
+if(API&&!/^01[0125]\d{8}$/.test(p)){$('#loy').innerHTML='<p>اكتب رقم موبايلك عشان تشوف رصيدك</p><input id="lph" inputmode="tel" placeholder="01xxxxxxxxx" style="width:100%;padding:11px;border-radius:10px;border:1px solid #c3c8ce;margin-bottom:8px"><button type="button" class="main-btn" id="lgo">اعرض رصيدي</button>';$('#lgo').onclick=()=>{cust.phone=$('#lph').value;persist();refresh(phn()).then(loy)};return}
+
 $('#loy').innerHTML=prog(p,0)+(ok?'<button type="button" class="main-btn" id="spinb">لف العجلة</button>':'')+(last1?`<p>آخر نتيجة: <b>${last1.t}</b> (${last1.d})<br>${claim(p,last1)}</p>`:'');
 const b=$('#spinb');b&&(b.onclick=()=>wheel(p))}
-function claim(p,r){return r.win?`<a class="lnk" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('كسبت في عجلة الحظ: '+r.t+'\\nالموبايل: '+p+'\\nالتاريخ: '+r.d)}">ابعت الجايزة على واتساب</a>`:''}
+function claim(p,r){return r.win?`<a class="lnk" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('كسبت في عجلة الحظ: '+r.t+(r.code?'\nالكود: '+r.code:'')+'\nالموبايل: '+p+(r.o&&r.o.length?'\nالأوردرات: '+r.o.map(x=>'#'+x.id+' ('+x.a+' جنيه)').join('، '):'')+'\nالتاريخ: '+r.d)}">ابعت الجايزة على واتساب</a><br><small>الكاشير بيراجع أرقام أوردراتك قبل تسليم الجايزة، والأوردرات الملغية مش بتتحسب.</small>`:''}
 // [الاسم، النسبة %، النوع]: النسب مجموعها 100
 const PZ=[['خصم 10%',14],['بان كيك',9],['خصم 50%',.5],['كريب هدية',8],['مشروبك المفضل',11],['حظ أوفر المرة الجاية',20,'lose'],['مولتن كيك',8],['بيتزا لارج من اختيارك',3.5],['كانز كبير مع دبدوب',3.5],['توست من اختيارك',10],['لف تاني مجانًا',6,'again'],['خصم 20%',3],['خصم 15%',3.5]];
 function wheel(p){if($('#wh')||wal(p).s<1000)return;const n=PZ.length,st=360/n,o=document.createElement('div');o.id='wh';let rot=0;
@@ -476,12 +482,16 @@ const c=o.querySelector('canvas'),x=c.getContext('2d');x.translate(300,300);x.di
 const bg=i=>i===n-1?'#d9a520':['#14532d','#f5f6f7','#c8102e'][i%3],dark=i=>i===n-1||i%3===1;
 PZ.forEach(([t],i)=>{const a=(i*st-90)*Math.PI/180,b=a+st*Math.PI/180;x.fillStyle=bg(i);x.beginPath();x.moveTo(0,0);x.arc(0,0,296,a,b);x.fill();x.save();x.rotate((a+b)/2);x.fillStyle=dark(i)?'#14261a':'#fff';x.fillText(t,180,0,200);x.restore()});
 o.querySelector('.x').onclick=()=>o.remove();const go=o.querySelector('.main-btn'),msg=o.querySelector('p');
-go.onclick=()=>{const w=wal(p);if(w.s<1000)return;go.disabled=true;msg.textContent='';let r=Math.random()*100,i=0;while(i<PZ.length-1&&r>=PZ[i][1])r-=PZ[i++][1];
-const ty=PZ[i][2],res={t:PZ[i][0],d:new Date().toLocaleDateString('ar-EG'),win:!ty};w.s-=1000;if(ty==='again')w.s+=1000;else w.w.push(res);saveW(p,w);
+go.onclick=async()=>{const w=wal(p);if(w.s<1000)return;go.disabled=true;msg.textContent='';let i,ty,res;
+if(API){let r;try{r=await api({a:'spin',phone:p},10000)}catch(e){}
+if(!r||!r.ok){msg.textContent=(r&&r.error)||'النت ضعيف، جرب تاني.';go.disabled=false;refresh(p);return}
+i=PZ.findIndex(z=>z[0]===r.prize);if(i<0)i=5;ty=PZ[i][2];res={t:PZ[i][0],d:new Date().toLocaleDateString('ar-EG'),win:!ty,code:r.code};const nw=wal(p);nw.s=r.credit;if(!ty)nw.w.push(res);saveW(p,nw)}
+else{let r=Math.random()*100;i=0;while(i<PZ.length-1&&r>=PZ[i][1])r-=PZ[i++][1];ty=PZ[i][2];res={t:PZ[i][0],d:new Date().toLocaleDateString('ar-EG'),win:!ty,o:(w.o||[]).slice(-12),code:ty?'':'CC-'+(1000+Math.floor(Math.random()*9000))};w.s-=1000;if(ty==='again')w.s+=1000;else w.w.push(res);saveW(p,w)}
 rot=Math.ceil(rot/360)*360+1800-(i+.5)*st;c.style.transform=`rotate(${rot}deg)`;sfx.spin();
 setTimeout(()=>{msg.innerHTML=ty==='again'?'<b>🎉 لفة تانية مجانًا!</b>':`<b>${res.win?'مبروك! كسبت '+res.t:res.t}</b><br>${claim(p,res)}`;res.win?(confetti(90),sfx.win()):ty==='again'?sfx.win():sfx.lose();loy();
 if(wal(p).s>=1000){go.disabled=false;go.textContent='لف تاني'}else go.remove()},4200)}}
 renderNav();renderMenu();ui();loy();
+if(API){const p0=phn();p0&&refresh(p0).then(()=>{wal(p0).s>=1000&&toast('ليك لفة على عجلة الحظ 🎡')});document.addEventListener('visibilitychange',()=>{!document.hidden&&phn()&&refresh(phn())})}
 
 /* ثلج كثيف */
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -546,7 +556,7 @@ if(still)return;let on=true;new IntersectionObserver(e=>on=e[0].isIntersecting).
 (function(){const bd=document.createElement('div');bd.id='bd';document.body.appendChild(bd);
 document.querySelectorAll('.pp').forEach(e=>e.insertAdjacentHTML('afterbegin','<i class="grab"></i><button type="button" class="pclose" aria-label="إغلاق">×</button>'));
 const close=()=>{document.querySelectorAll('.pp.open').forEach(e=>e.classList.remove('open'));bd.classList.remove('on');document.body.style.overflow=''};
-window.openPop=id=>{close();const e=document.getElementById(id);if(!e)return;e.classList.add('open');e.scrollTop=0;bd.classList.add('on');document.body.style.overflow='hidden'};
+window.openPop=id=>{close();id==='b-wheel'&&API&&phn()&&refresh(phn());const e=document.getElementById(id);if(!e)return;e.classList.add('open');e.scrollTop=0;bd.classList.add('on');document.body.style.overflow='hidden'};
 bd.onclick=close;document.addEventListener('click',e=>{if(e.target.closest('.pclose'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('click',e=>{if(e.target.closest('#spinb,#b-rate .lnk'))close()},true)})();
 /* سلسلة أنوار بتنوّر وتطفي */

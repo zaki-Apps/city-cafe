@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>الكاشير | City Cafe</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,system-ui,sans-serif;background:#eceef0;color:#1f2937}
+header{background:#1f2937;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+nav{display:flex;gap:6px;padding:10px;position:sticky;top:48px;background:#eceef0;z-index:4}
+nav button{flex:1;border:0;border-radius:12px;padding:11px 4px;font:inherit;font-weight:700;background:#f5f6f7;box-shadow:0 3px 0 #b3bac2}
+nav button.on{background:#14532d;color:#fff;box-shadow:0 3px 0 #0a3a1f}
+main{padding:0 10px 40px;max-width:640px;margin:auto}
+.card{background:#f5f6f7;border:1px solid #c3c8ce;border-radius:16px;padding:12px;margin:10px 0}
+.card h3{margin:0 0 4px}.m{color:#4b5563;font-size:13px}
+input{font:inherit;padding:10px;border:1px solid #c3c8ce;border-radius:10px;width:100%}
+.row{display:flex;gap:8px;margin-top:8px;align-items:center}
+.btn{border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:800;color:#fff;background:#14532d;flex:1;text-align:center;text-decoration:none}
+.btn.red{background:#b42318}.btn.wa{background:#128c4a}
+.err{color:#b42318;font-weight:700;margin:8px 0}.empty{text-align:center;color:#6b7280;padding:30px}
+</style></head><body>
+<header><b>🧾 كاشير سيتي كافيه</b><span id="st" class="m" style="color:#cbd5e1"></span></header>
+<main id="app"></main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbzSj_hLvHqbLHO1j2KF20TfSxGa4nJAOK59sWjKqUfz66dOzhaq0bclWe6ABk4i1zdg/exec'; // ← ضع هنا رابط Apps Script (Web app URL)
+const $=s=>document.querySelector(s),app=$('#app');let pw=sessionStorage.getItem('pw')||'',tab='pending',known=-1,timer;
+async function call(b){if(!API)throw new Error('لسه ما حطيتش رابط API في admin.html');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...b,pw})});return r.json()}
+const money=n=>(+(+n).toFixed(2))+' جنيه',ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'دلوقتي':m<60?m+' دقيقة':Math.round(m/60)+' ساعة'};
+const wa=(ph,t)=>'https://wa.me/20'+ph.slice(1)+'?text='+encodeURIComponent(t);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function login(msg){clearInterval(timer);app.innerHTML=`<div class="card"><h3>دخول الكاشير</h3><input id="pw" type="password" placeholder="كلمة السر"><div class="err">${msg||''}</div><button class="btn" id="go">دخول</button></div>`;
+$('#go').onclick=async()=>{pw=$('#pw').value;try{const r=await call({a:'pending'});if(!r.ok)return login(r.error);sessionStorage.setItem('pw',pw);start()}catch(e){login(e.message)}}}
+function start(){app.innerHTML=`<nav><button data-t="pending">الأوردرات</button><button data-t="prizes">الجوايز</button><button data-t="lookup">بحث</button></nav><div id="box"></div>`;
+app.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});draw();timer=setInterval(()=>tab==='pending'&&draw(true),15000)}
+async function draw(quiet){app.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));const box=$('#box');
+try{if(tab==='pending'){const r=await call({a:'pending'});if(!r.ok)return login(r.error);
+if(known>=0&&r.orders.length>known)beep();known=r.orders.length;$('#st').textContent=r.orders.length+' معلّق';
+box.innerHTML=r.orders.length?r.orders.map(o=>`<div class="card" id="o${o.id}"><h3>#${o.id} · ${money(o.amount)}</h3><div class="m">${o.phone} · من ${ago(o.time)}</div><div class="m">${esc(o.details)}</div>
+<div class="row"><input type="number" inputmode="decimal" value="${o.amount}" aria-label="المبلغ الفعلي"></div><div class="row"><button class="btn" data-ok="${o.id}">✅ تم الدفع</button><button class="btn red" data-no="${o.id}">❌ ملغي</button></div></div>`).join(''):'<div class="empty">مفيش أوردرات معلّقة</div>';
+box.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>confirmOrder(b));box.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>cancelOrder(b))}
+else if(tab==='prizes'){const r=await call({a:'prizes'});box.innerHTML=r.prizes.length?r.prizes.map(p=>`<div class="card"><h3>${esc(p.prize)}</h3><div class="m">${p.phone} · كود: <b>${esc(p.code)}</b> · ${ago(p.time)}</div><div class="row"><button class="btn" data-d="${p.id}">🎁 تم التسليم</button></div></div>`).join(''):'<div class="empty">مفيش جوايز مستنية</div>';
+box.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await call({a:'deliver',id:b.dataset.d});r.ok?draw():(alert(r.error),draw())})}
+else{box.innerHTML='<div class="card"><input id="q" inputmode="tel" placeholder="رقم موبايل العميل"><div class="row"><button class="btn" id="s">بحث</button></div></div><div id="res"></div>';
+$('#s').onclick=async()=>{const r=await call({a:'lookup',phone:$('#q').value.replace(/\D/g,'')});$('#res').innerHTML=r.ok?`<div class="card"><h3>رصيد المشتريات: ${money(r.credit)}</h3>${r.prizes.map(p=>`<div class="m">${esc(p.prize)} · ${esc(p.status)} · ${esc(p.code)}</div>`).join('')||'<div class="m">مفيش جوايز</div>'}</div>`:`<div class="err">${r.error}</div>`}}}
+catch(e){if(!quiet)box.innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+async function confirmOrder(b){const card=b.closest('.card'),amt=card.querySelector('input').value;b.disabled=true;
+try{const r=await call({a:'confirm',id:b.dataset.ok,amount:amt});if(!r.ok){alert(r.error);return draw()}
+const left=Math.max(0,r.spinCost-r.credit),t=`تم تأكيد أوردرك رقم #${r.id} بقيمة ${money(r.amount)} ✅\nمشترياتك: ${money(r.credit)}\n`+(left?`باقي ${money(left)} وتاخد لفة عجلة الحظ 🎡`:'ليك لفة على عجلة الحظ 🎡 افتح الموقع والفها!');
+card.innerHTML=`<h3>✅ اتأكد #${r.id}</h3><div class="m">${r.phone} · رصيده ${money(r.credit)}</div><div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${wa(r.phone,t)}">ابعت إشعار واتساب</a></div>`}catch(e){alert(e.message);b.disabled=false}}
+async function cancelOrder(b){if(!confirm('تأكيد إلغاء الأوردر؟'))return;b.disabled=true;const r=await call({a:'cancel',id:b.dataset.no});r.ok?draw():(alert(r.error),draw())}
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.5)}catch(e){}}
+pw?call({a:'pending'}).then(r=>r.ok?start():login(r.error)).catch(e=>login(e.message)):login();
+</script></body></html>
