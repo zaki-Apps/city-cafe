@@ -26,10 +26,10 @@ async function call(b){if(!API)throw new Error('لسه ما حطيتش رابط 
 const money=n=>(+(+n).toFixed(2))+' جنيه',ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'دلوقتي':m<60?m+' دقيقة':Math.round(m/60)+' ساعة'};
 const wa=(ph,t)=>'https://wa.me/20'+ph.slice(1)+'?text='+encodeURIComponent(t);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function login(msg){clearInterval(timer);app.innerHTML=`<div class="card"><h3>دخول الكاشير</h3><input id="pw" type="password" placeholder="كلمة السر"><div class="err">${msg||''}</div><button class="btn" id="go">دخول</button></div>`;
+function login(msg){clearInterval(timer);app.innerHTML=`<div class="card"><h3>دخول الكاشير</h3><input id="pw" type="password" placeholder="كلمة السر"><div class="err">${msg||''}</div><button class="btn" id="go">دخول</button></div><div class="card" id="srv">جاري فحص السيرفر...</div>`;checkServer();
 $('#go').onclick=async()=>{pw=$('#pw').value;try{const r=await call({a:'pending'});if(!r.ok)return login(r.error);mem.set('pw',pw);start()}catch(e){login(e.message)}}}
-function start(){app.innerHTML=`<nav><button data-t="pending">الأوردرات</button><button data-t="prizes">الجوايز</button><button data-t="lookup">بحث</button></nav><div id="box"></div>`;
-app.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});draw();timer=setInterval(()=>tab==='pending'&&draw(true),15000)}
+function start(){app.innerHTML=`<div id="srv" class="m" style="padding:8px 12px"></div><nav><button data-t="pending">الأوردرات</button><button data-t="prizes">الجوايز</button><button data-t="lookup">بحث</button></nav><div id="box"></div>`;
+app.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});checkServer();draw();timer=setInterval(()=>tab==='pending'&&draw(true),15000)}
 async function draw(quiet){app.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));const box=$('#box');
 try{if(tab==='pending'){const r=await call({a:'pending'});if(!r.ok)return login(r.error);
 if(known>=0&&r.orders.length>known)beep();known=r.orders.length;$('#st').textContent=r.orders.length+' معلّق';
@@ -46,6 +46,10 @@ try{const r=await call({a:'confirm',id:b.dataset.ok,amount:amt});if(!r.ok){alert
 const left=Math.max(0,r.spinCost-r.credit),t=`تم تأكيد أوردرك رقم #${r.id} بقيمة ${money(r.amount)} ✅\nمشترياتك: ${money(r.credit)}\n`+(left?`باقي ${money(left)} وتاخد لفة عجلة الحظ 🎡`:'ليك لفة على عجلة الحظ 🎡 افتح الموقع والفها!');
 card.innerHTML=`<h3>✅ اتأكد #${r.id}</h3><div class="m">${r.phone} · رصيده ${money(r.credit)}</div><div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${wa(r.phone,t)}">ابعت إشعار واتساب</a></div>`}catch(e){alert(e.message);b.disabled=false}}
 async function cancelOrder(b){if(!confirm('تأكيد إلغاء الأوردر؟'))return;b.disabled=true;const r=await call({a:'cancel',id:b.dataset.no});r.ok?draw():(alert(r.error),draw())}
+async function checkServer(){const el=$('#srv');if(!el)return;
+try{const r=await(await fetch(API)).json();const v=+r.version||0;
+el.innerHTML=v>=3?`✅ السيرفر محدّث (نسخة ${v})`:`<b>❌ السيرفر على نسخة قديمة${v?' ('+v+')':''}</b><br>العروض والرتب مش هتشتغل لحد ما تحدّثه:<br>1) في Apps Script الصق Code.gs الجديد واحفظ.<br>2) نشر ← إدارة عمليات النشر ← ✏️ ← الإصدار: <b>إصدار جديد</b> ← نشر.<br>3) لو عملت "نشر جديد" بدل كده، الرابط اتغيّر، ابعته لي.`}
+catch(e){el.innerHTML='⚠️ مش قادر أوصل للسيرفر. اتأكد من رابط API في الملف، وإن الوصول "أي شخص".'}}
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.5)}catch(e){}}
 pw?call({a:'pending'}).then(r=>r.ok?start():login(r.error)).catch(e=>login(e.message)):login();
 </script></body></html>
