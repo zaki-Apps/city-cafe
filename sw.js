@@ -1,4 +1,4 @@
-const CACHE = 'citycafe-v20';
+const CACHE = 'citycafe-v21';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png?v=2', './icon-512.png?v=2'];
 const CDN = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
