@@ -486,7 +486,7 @@ lose(){tone(330,.25,0,'sine',.12,220);tone(247,.3,.2,'sine',.1,165)},
 toggle(){mute=!mute;try{localStorage.setItem('cc_mute',mute?'1':'0')}catch(e){}!mute&&this.click();return mute},get muted(){return mute}}})();
 (function(){const b=document.getElementById('snd');if(!b)return;const up=()=>b.textContent=sfx.muted?'🔇':'🔊';up();b.onclick=e=>{e.stopPropagation();sfx.toggle();up()};
 document.addEventListener('click',e=>{if(e.target.closest('#snd'))return;if(e.target.closest('button,a,summary,.it,[data-a]'))sfx.click()},true)})();
-const API='https://script.google.com/macros/s/AKfycby4ERBhIXDyrBlL3PCLIXTnEBcPGbsk2JLzSKGgqZJiyZXSdmBvHKbsD30WkhTLcTBo/exec'; // ← ضع هنا رابط Apps Script (Web app URL)
+const API='https://script.google.com/macros/s/AKfycbzv59mk4cnh6kFnbr3MstMG95Fin3jCad6-uTl27Q4u-ImWQ8ECpg1NDkQg9wXSW1Ei/exec'; // ← ضع هنا رابط Apps Script (Web app URL)
 async function api(body,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
 let RERR='';
 async function refresh(p){if(!API||!/^01[0125]\d{8}$/.test(p||''))return;try{const r=await api({a:'status',phone:p});RERR=r.ok?(r.ranks?'':'old'):'srv';if(r.ok){rankUp(p,r.rankIndex,r.ranks);saveW(p,{s:r.credit,tot:r.total,ranks:r.ranks,ri:r.rankIndex,ga:r.giftAvailable,gm:r.giftThisMonth,w:r.prizes.map(x=>({t:x.prize,d:new Date(x.time).toLocaleDateString('ar-EG'),win:true,code:x.code,claimed:x.status!=='لم يُسلَّم'}))})}}catch(e){RERR='net'}loy();renderRank()}

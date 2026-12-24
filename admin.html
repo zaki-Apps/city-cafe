@@ -20,7 +20,7 @@ input{font:inherit;padding:10px;border:1px solid #c3c8ce;border-radius:10px;widt
 <header><b>🧾 كاشير سيتي كافيه</b><span id="st" class="m" style="color:#cbd5e1"></span></header>
 <main id="app"><div class="card"><h3>جاري التحميل...</h3><div class="m">لو الصفحة وقفت هنا، افتح الرابط من المتصفح مباشرة (مش من ملف مرسل على واتساب).</div></div></main>
 <script>
-const API='https://script.google.com/macros/s/AKfycby4ERBhIXDyrBlL3PCLIXTnEBcPGbsk2JLzSKGgqZJiyZXSdmBvHKbsD30WkhTLcTBo/exec'; // ← ضع هنا رابط Apps Script (Web app URL)
+const API='https://script.google.com/macros/s/AKfycbzv59mk4cnh6kFnbr3MstMG95Fin3jCad6-uTl27Q4u-ImWQ8ECpg1NDkQg9wXSW1Ei/exec'; // ← ضع هنا رابط Apps Script (Web app URL)
 const $=s=>document.querySelector(s),app=$('#app');const mem={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};let pw=mem.get('pw')||'',tab='pending',known=-1,timer;
 async function call(b){if(!API)throw new Error('لسه ما حطيتش رابط API في admin.html');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...b,pw})});return r.json()}
 const money=n=>(+(+n).toFixed(2))+' جنيه',ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'دلوقتي':m<60?m+' دقيقة':Math.round(m/60)+' ساعة'};
