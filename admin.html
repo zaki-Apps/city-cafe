@@ -48,7 +48,7 @@ card.innerHTML=`<h3>✅ اتأكد #${r.id}</h3><div class="m">${r.phone} · ر�
 async function cancelOrder(b){if(!confirm('تأكيد إلغاء الأوردر؟'))return;b.disabled=true;const r=await call({a:'cancel',id:b.dataset.no});r.ok?draw():(alert(r.error),draw())}
 async function checkServer(){const el=$('#srv');if(!el)return;
 try{const r=await(await fetch(API)).json();const v=+r.version||0;
-el.innerHTML=v>=4?`✅ السيرفر محدّث (نسخة ${v})`:`<b>❌ السيرفر على نسخة قديمة${v?' ('+v+')':''}</b><br>العروض والرتب مش هتشتغل لحد ما تحدّثه:<br>1) في Apps Script الصق Code.gs الجديد واحفظ.<br>2) نشر ← إدارة عمليات النشر ← ✏️ ← الإصدار: <b>إصدار جديد</b> ← نشر.<br>3) لو عملت "نشر جديد" بدل كده، الرابط اتغيّر، ابعته لي.`}
+el.innerHTML=v>=5?`✅ السيرفر محدّث (نسخة ${v})`:`<b>❌ السيرفر على نسخة قديمة${v?' ('+v+')':''}</b><br>العروض والرتب مش هتشتغل لحد ما تحدّثه:<br>1) في Apps Script الصق Code.gs الجديد واحفظ.<br>2) نشر ← إدارة عمليات النشر ← ✏️ ← الإصدار: <b>إصدار جديد</b> ← نشر.<br>3) لو عملت "نشر جديد" بدل كده، الرابط اتغيّر، ابعته لي.`}
 catch(e){el.innerHTML='⚠️ مش قادر أوصل للسيرفر. اتأكد من رابط API في الملف، وإن الوصول "أي شخص".'}}
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.5)}catch(e){}}
 pw?call({a:'pending'}).then(r=>r.ok?start():login(r.error)).catch(e=>login(e.message)):login();
