@@ -364,6 +364,7 @@ main{background:linear-gradient(180deg,var(--m1),var(--m2))!important}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="menu.js"></script>
+<script>if(typeof M==='undefined'){window.M=[];window.G=[['🍔 المأكولات',[]],['🥤 المشروبات',[]],['🍰 الحلويات',[]]];addEventListener('DOMContentLoaded',()=>document.body.insertAdjacentHTML('afterbegin','<div style="background:#b42318;color:#fff;padding:12px;text-align:center;font-weight:700;position:relative;z-index:99">⚠️ ملف المنيو (menu.js) مش موجود على الموقع. ارفعه على GitHub جنب index.html.</div>'))}</script>
 <script>
 
 const WA="201287170708";
@@ -381,7 +382,7 @@ const r=RATING.score;document.getElementById('rating').innerHTML=(r?`<div class=
 })();
 const PH={}; // صور حقيقية اختيارية: PH['برجر لحم']='img/burger.jpg'
 
-let cart=[],type=null,step='cart',cust={},active=M[0][0];
+let cart=[],type=null,step='cart',cust={},active=(M[0]||[''])[0];
 try{cart=JSON.parse(localStorage.getItem('cc_cart')||'[]');cust=JSON.parse(localStorage.getItem('cc_cust')||'{}')}catch(e){}
 const persist=()=>{try{localStorage.setItem('cc_cart',JSON.stringify(cart));localStorage.setItem('cc_cust',JSON.stringify(cust))}catch(e){}};
 const count=()=>cart.reduce((a,x)=>a+x.q,0),sub=()=>(fixOffers(),cart.reduce((a,x)=>a+x.p*x.q,0)),net=()=>(sub()*100-Math.round(dsc()*100))/100;
@@ -486,8 +487,11 @@ async function send(){
   if(!PHN.test(P())){const z=bad('phone','اكتب رقم موبايل صحيح من 11 رقم.');f=f||z}
  }
  if(f){f.focus();return}
- const ph=P(),pok=PHN.test(ph);const tot=net(),pm=payAv().includes(payM)?payM:payAv()[0],pml=({cash:type==='hall'?'كاش في الصالة':'دفع عند الاستلام',vf:'فودافون كاش (هيبعت صورة التحويل)',insta:'إنستاباي (هيبعت صورة التحويل)'})[pm];last.ph=pok?ph:'';last.amt=tot;last.id=0;if(pok&&!API){const w=wal(ph);last.id=Date.now().toString(36).slice(-5).toUpperCase()+(10+Math.floor(Math.random()*90));w.s+=tot;w.o=(w.o||[]).concat({id:last.id,a:tot}).slice(-30);saveW(ph,w)}const win=API&&pok?window.open('about:blank','_blank'):null;
- if(API&&pok){toast('بنسجّل الأوردر...');try{const r=await api({a:'order',phone:ph,amount:tot,details:cart.map(x=>x.q+'x '+x.n).join('، ')+(pm!=='cash'?' | دفع: '+pml:'')},9000);if(r&&r.ok)last.id=r.id}catch(e){}}
+ const ph=P(),pok=PHN.test(ph);let tot=net(),pm=payAv().includes(payM)?payM:payAv()[0],pml=({cash:type==='hall'?'كاش في الصالة':'دفع عند الاستلام',vf:'فودافون كاش (هيبعت صورة التحويل)',insta:'إنستاباي (هيبعت صورة التحويل)'})[pm];last.ph=pok?ph:'';last.amt=tot;last.id=0;if(pok&&!API){const w=wal(ph);last.id=Date.now().toString(36).slice(-5).toUpperCase()+(10+Math.floor(Math.random()*90));w.s+=tot;w.o=(w.o||[]).concat({id:last.id,a:tot}).slice(-30);saveW(ph,w)}const win=API&&pok?window.open('about:blank','_blank'):null;
+ if(API&&pok){toast('بنسجّل الأوردر...');let r=null;try{r=await api({a:'order',phone:ph,amount:tot,pay:pml,items:cart.map(x=>({c:x.c,n:x.n,z:x.z,q:x.q})),details:cart.map(x=>x.q+'x '+x.n+(x.z?' ('+x.z+')':'')).join('، ')},9000)}catch(e){}
+  if(r&&r.error==='item_unknown'){win&&win.close();toast('الصنف "'+(r.item||'')+'" مش متاح بالسعر ده دلوقتي. حدّث الصفحة وجرب تاني.');return}
+  if(r&&r.ok){last.id=r.id;if(r.total&&Math.abs(r.total-tot)>.5){toast('الإجمالي اتحسب '+r.total+' جنيه حسب الأسعار الحالية');tot=+r.total;last.amt=tot}}
+  else if(r&&r.error){win&&win.close();toast(r.error);return}}
  let m='طلب جديد - CITY CAFE\n'+(last.id?'رقم الأوردر: #'+last.id+'\n':'');
  if(type==='hall')m+='نوع الطلب: في الصالة\nرقم الترابيزة: '+en(v('table'))+'\n'+(pok?'الموبايل: '+ph+'\n':'');
  else m+='نوع الطلب: دليفري\nالاسم: '+v('name')+'\nالعنوان: '+v('addr')+'\nالتليفون: '+ph+'\n';
