@@ -33,14 +33,21 @@ app.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;dra
 async function draw(quiet){app.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));const box=$('#box');
 try{if(tab==='pending'){const r=await call({a:'pending'});if(!r.ok)return login(r.error);
 if(known>=0&&r.orders.length>known)beep();known=r.orders.length;$('#st').textContent=r.orders.length+' معلّق';
-box.innerHTML=r.orders.length?r.orders.map(o=>`<div class="card" id="o${o.id}"><h3>#${o.id} · ${money(o.amount)}</h3><div class="m">${o.phone} · من ${ago(o.time)}</div><div class="${o.details.includes('⚠')?'err':'m'}">${esc(o.details)}</div>
-<div class="row"><input type="number" inputmode="decimal" value="${o.amount}" aria-label="المبلغ الفعلي"></div><div class="row"><button class="btn" data-ok="${o.id}">✅ تم الدفع</button><button class="btn red" data-no="${o.id}">❌ ملغي</button></div></div>`).join(''):'<div class="empty">مفيش أوردرات معلّقة</div>';
-box.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>confirmOrder(b));box.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>cancelOrder(b))}
+if(!$('#lst'))box.innerHTML=`<div class="card"><div class="m">وصلتك رسالة؟ اكتب رقم الأوردر اللي فيها:</div><div class="row"><input id="oid" inputmode="numeric" placeholder="مثال: 1042"><button class="btn" id="fo" style="flex:none;padding:11px 18px">بحث</button></div><div id="fres"></div></div><div id="lst"></div>`,$('#fo').onclick=findOrder;
+const all=[...r.orders,...(r.drafts||[])],dup=o=>all.some(x=>x.id!==o.id&&x.phone===o.phone&&x.amount===o.amount&&Math.abs(x.time-o.time)<36e5);
+const TAG={'قيد التنفيذ':'✅ العميل أكد الإرسال','مسودة':'📝 مسودة','ملغي تلقائي':'♻️ اتلغى تلقائي'};
+window.ocard=o=>`<div class="card" id="o${o.id}"><h3>#${o.id} · ${money(o.amount)}</h3><div class="m">${o.phone} · من ${ago(o.time)} · ${TAG[o.status]||''}</div>${dup(o)?'<div class="err">⚠ فيه أوردر تاني لنفس الرقم والمبلغ، اتأكد إنك مش بتحسبه مرتين</div>':''}<div class="${o.details.includes('⚠')?'err':'m'}">${esc(o.details)}</div>
+<div class="row"><input type="number" inputmode="decimal" value="${o.amount}" aria-label="المبلغ الفعلي"></div><div class="row"><button class="btn" data-ok="${o.id}">✅ تم الدفع</button><button class="btn red" data-no="${o.id}">❌ ملغي</button></div></div>`;
+$('#lst').innerHTML=(r.orders.length?r.orders.map(ocard).join(''):'<div class="empty">مفيش أوردرات معلّقة</div>')+((r.drafts||[]).length?`<details class="card"><summary><b>📝 مسودات (${r.drafts.length})</b> <span class="m">العميل ما أكدش إنه بعت الرسالة. أكّد بس لو الرسالة وصلتك فعلًا.</span></summary>${r.drafts.map(ocard).join('')}</details>`:'');
+bindCards($('#lst'))}
 else if(tab==='prizes'){const r=await call({a:'prizes'});box.innerHTML=r.prizes.length?r.prizes.map(p=>`<div class="card"><h3>${p.status==='تم الطلب'?'📩 طلب استلام: ':''}${esc(p.prize)}</h3><div class="m">${p.phone} · كود: <b>${esc(p.code)}</b> · ${ago(p.time)}</div><div class="row"><button class="btn" data-d="${p.id}">🎁 تم التسليم</button></div></div>`).join(''):'<div class="empty">مفيش جوايز مستنية</div>';
 box.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await call({a:'deliver',id:b.dataset.d});r.ok?draw():(alert(r.error),draw())})}
 else{box.innerHTML='<div class="card"><input id="q" inputmode="tel" placeholder="رقم موبايل العميل"><div class="row"><button class="btn" id="s">بحث</button></div></div><div id="res"></div>';
 $('#s').onclick=async()=>{const r=await call({a:'lookup',phone:$('#q').value.replace(/\D/g,'')});$('#res').innerHTML=r.ok?`<div class="card"><h3>${r.rank||''} · خبرة ${Math.round(r.total||0)} نقطة</h3><div class="m">رصيد عجلة الحظ: ${money(r.credit)}</div>${r.prizes.map(p=>`<div class="m">${esc(p.prize)} · ${esc(p.status)} · ${esc(p.code)}</div>`).join('')||'<div class="m">مفيش جوايز</div>'}</div>`:`<div class="err">${r.error}</div>`}}}
 catch(e){if(!quiet)box.innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+function bindCards(el){el.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>confirmOrder(b));el.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>cancelOrder(b))}
+async function findOrder(){const id=$('#oid').value.replace(/\D/g,'');if(!id)return;const r=await call({a:'getorder',id});const f=$('#fres');
+f.innerHTML=r.ok?(['قيد التنفيذ','مسودة','ملغي تلقائي'].includes(r.order.status)?window.ocard(r.order):`<div class="err">الأوردر ده حالته: ${esc(r.order.status)}</div>`):`<div class="err">${esc(r.error)}</div>`;bindCards(f)}
 async function confirmOrder(b){const card=b.closest('.card'),amt=card.querySelector('input').value;b.disabled=true;
 try{const r=await call({a:'confirm',id:b.dataset.ok,amount:amt});if(!r.ok){alert(r.error);return draw()}
 const left=Math.max(0,r.spinCost-r.credit),t=`تم تأكيد أوردرك رقم #${r.id} بقيمة ${money(r.amount)} ✅\nمشترياتك: ${money(r.credit)}\n`+(left?`باقي ${money(left)} وتاخد لفة عجلة الحظ 🎡`:'ليك لفة على عجلة الحظ 🎡 افتح الموقع والفها!');
@@ -48,7 +55,7 @@ card.innerHTML=`<h3>✅ اتأكد #${r.id}</h3><div class="m">${r.phone} · ر�
 async function cancelOrder(b){if(!confirm('تأكيد إلغاء الأوردر؟'))return;b.disabled=true;const r=await call({a:'cancel',id:b.dataset.no});r.ok?draw():(alert(r.error),draw())}
 async function checkServer(){const el=$('#srv');if(!el)return;
 try{const r=await(await fetch(API)).json();const v=+r.version||0;
-el.innerHTML=v>=6?`✅ السيرفر محدّث (نسخة ${v})`:`<b>❌ السيرفر على نسخة قديمة${v?' ('+v+')':''}</b><br>العروض والرتب مش هتشتغل لحد ما تحدّثه:<br>1) في Apps Script الصق Code.gs الجديد واحفظ.<br>2) نشر ← إدارة عمليات النشر ← ✏️ ← الإصدار: <b>إصدار جديد</b> ← نشر.<br>3) لو عملت "نشر جديد" بدل كده، الرابط اتغيّر، ابعته لي.`}
+el.innerHTML=v>=7?`✅ السيرفر محدّث (نسخة ${v})`:`<b>❌ السيرفر على نسخة قديمة${v?' ('+v+')':''}</b><br>الأوردرات والعروض والرتب مش هتشتغل صح لحد ما تحدّثه:<br>1) في Apps Script الصق Code.gs الجديد واحفظ.<br>2) نشر ← إدارة عمليات النشر ← ✏️ ← الإصدار: <b>إصدار جديد</b> ← نشر.<br>3) لو عملت "نشر جديد" بدل كده، الرابط اتغيّر، ابعته لي.`}
 catch(e){el.innerHTML='⚠️ مش قادر أوصل للسيرفر. اتأكد من رابط API في الملف، وإن الوصول "أي شخص".'}}
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.5)}catch(e){}}
 pw?call({a:'pending'}).then(r=>r.ok?start():login(r.error)).catch(e=>login(e.message)):login();
