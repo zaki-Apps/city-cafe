@@ -331,6 +331,7 @@ main{background:linear-gradient(180deg,var(--m1),var(--m2))!important}
 #offbtn.hot::before{box-shadow:0 0 24px 3px rgba(255,140,50,.95)}
 @keyframes pulseO{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#top button::before{animation:none!important}}
+#retryq{position:fixed;inset:0;z-index:71;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:14px}#retryq .wb{text-align:center}#retryq .main-btn{width:100%}
 </style>
 </head>
 <body>
@@ -504,16 +505,18 @@ async function send(){
   if(!PHN.test(P())){const z=bad('phone','اكتب رقم موبايل صحيح من 11 رقم.');f=f||z}
  }
  if(f){f.focus();return}
- const ph=P(),pok=PHN.test(ph);let tot=net(),pm=payAv().includes(payM)?payM:payAv()[0],pml=({cash:type==='hall'?'كاش في الصالة':'دفع عند الاستلام',vf:'فودافون كاش (هيبعت صورة التحويل)',insta:'إنستاباي (هيبعت صورة التحويل)'})[pm];last.ph=pok?ph:'';last.amt=tot;last.id=0;if(pok&&!API){const w=wal(ph);last.id=Date.now().toString(36).slice(-5).toUpperCase()+(10+Math.floor(Math.random()*90));w.s+=tot;w.o=(w.o||[]).concat({id:last.id,a:tot}).slice(-30);saveW(ph,w)}const win=API&&pok?window.open('about:blank','_blank'):null;
- if(API&&pok){toast('بنسجّل الأوردر...');let r=null;for(let k=0;k<2&&!(r&&(r.ok||r.error));k++){if(k)toast('بنحاول تاني...');try{r=await api({a:'order',phone:ph,amount:tot,pay:pml,kind:type==='hall'?'hall':'del',name:v('name'),place:type==='hall'?('ترابيزة '+en(v('table'))):v('addr'),items:cart.map(x=>({c:x.c,n:x.n,z:x.z,q:x.q})),details:cart.map(x=>x.q+'x '+x.n+(x.z?' ('+x.z+')':'')).join('، ')},k?15000:10000)}catch(e){}}
+ const ph=P(),pok=PHN.test(ph);let tot=net(),pm=payAv().includes(payM)?payM:payAv()[0],pml=({cash:type==='hall'?'كاش في الصالة':'دفع عند الاستلام',vf:'فودافون كاش (هيبعت صورة التحويل)',insta:'إنستاباي (هيبعت صورة التحويل)'})[pm];last.ph=pok?ph:'';last.amt=tot;last.id=0;if(pok&&!API){const w=wal(ph);last.id=Date.now().toString(36).slice(-5).toUpperCase()+(10+Math.floor(Math.random()*90));w.s+=tot;w.o=(w.o||[]).concat({id:last.id,a:tot}).slice(-30);saveW(ph,w)}let win=API&&pok?window.open('about:blank','_blank'):null;
+ if(API&&pok){toast('بنسجّل الأوردر...');let r=null;for(let k=0;k<2&&regFail(r);k++){if(k)toast('بنحاول تاني...');try{r=await api({a:'order',phone:ph,amount:tot,pay:pml,kind:type==='hall'?'hall':'del',name:v('name'),place:type==='hall'?('ترابيزة '+en(v('table'))):v('addr'),items:cart.map(x=>({c:x.c,n:x.n,z:x.z,q:x.q})),details:cart.map(x=>x.q+'x '+x.n+(x.z?' ('+x.z+')':'')).join('، ')},k?15000:10000)}catch(e){}}
   if(r&&r.error==='item_unknown'){win&&win.close();toast('الصنف "'+(r.item||'')+'" مش متاح بالسعر ده دلوقتي. حدّث الصفحة وجرب تاني.');return}
-  if(r&&r.ok){last.id=r.id;if(r.total&&Math.abs(r.total-tot)>.5){toast('الإجمالي اتحسب '+r.total+' جنيه حسب الأسعار الحالية');tot=+r.total;last.amt=tot}}
-  else if(r&&r.error){win&&win.close();toast(r.error);return}}
- let m='طلب جديد - CITY CAFE\n'+(last.id?'رقم الأوردر: #'+last.id+'\n':(API&&pok?'⚠ مفيش رقم أوردر (السيرفر ما ردّش). دور على الأوردر بموبايل العميل\n':''));
+  if(regFail(r)){win&&win.close();if(await askRetry())return send();win=window.open('about:blank','_blank')}
+  else if(r.ok){last.id=r.id;if(r.total&&Math.abs(r.total-tot)>.5){toast('الإجمالي اتحسب '+r.total+' جنيه حسب الأسعار الحالية');tot=+r.total;last.amt=tot}}
+  else{win&&win.close();toast(r.error);return}}
+ let m='طلب جديد - CITY CAFE\n'+(last.id?'رقم الأوردر: #'+last.id+'\n':(API&&pok?'⚠ مفيش رقم أوردر ('+(LASTERR||'؟')+'). دوّر عليه بموبايل العميل\n':''));
  if(type==='hall')m+='نوع الطلب: في الصالة\nرقم الترابيزة: '+en(v('table'))+'\n'+(pok?'الموبايل: '+ph+'\n':'');
  else m+='نوع الطلب: دليفري\nالاسم: '+v('name')+'\nالعنوان: '+v('addr')+'\nالتليفون: '+ph+'\n';
  m+='\nتفاصيل الطلب:\n'+cart.map(x=>`${x.q} × ${x.n}${x.z?' ('+x.z+')':''} = ${x.p*x.q} جنيه`).join('\n')+'\n\nالمجموع: '+sub()+' جنيه\nالإجمالي: '+tot+' جنيه';
  m+='\nطريقة الدفع: '+pml;if(v('notes'))m+='\nملاحظات: '+v('notes');
+ m+='\n— تطبيق '+APPV+(INAPP?' · متصفح داخلي':'');
  
  done='https://wa.me/'+WA+'?text='+encodeURIComponent(m);
  if(API&&pok&&last.id)sentSet({id:last.id,phone:ph,url:done,t:Date.now()});
@@ -544,6 +547,7 @@ lose(){tone(330,.25,0,'sine',.12,220);tone(247,.3,.2,'sine',.1,165)},
 toggle(){mute=!mute;try{localStorage.setItem('cc_mute',mute?'1':'0')}catch(e){}!mute&&this.click();return mute},get muted(){return mute}}})();
 (function(){const b=document.getElementById('snd');if(!b)return;const up=()=>b.textContent=sfx.muted?'🔇':'🔊';up();b.onclick=e=>{e.stopPropagation();sfx.toggle();up()};
 document.addEventListener('click',e=>{if(e.target.closest('#snd'))return;if(e.target.closest('button,a,summary,.it,[data-a]'))sfx.click()},true)})();
+const APPV='v37',INAPP=/FBAN|FBAV|Instagram|Line\/|Snapchat|MicroMessenger/i.test(navigator.userAgent);
 const LITE=/[?&]lite=0/.test(location.search)?false:(/[?&]lite=1/.test(location.search)||(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2);;
 /* الوضع الخفيف للأجهزة الضعيفة فقط (?lite=1 يفرضه، ?lite=0 يلغيه) */
 if(LITE)document.documentElement.classList.add('lite');
@@ -551,7 +555,13 @@ const PAY={cash:true,vf:'01200053434',insta:'01200053434'}; // cash:false لو �
 let payM='';
 const payAv=()=>{const a=[PAY.cash&&'cash',PAY.vf&&'vf',PAY.insta&&'insta'].filter(Boolean);return a.length?a:['cash']};
 const API='https://script.google.com/macros/s/AKfycbzv59mk4cnh6kFnbr3MstMG95Fin3jCad6-uTl27Q4u-ImWQ8ECpg1NDkQg9wXSW1Ei/exec'; // ← ضع هنا رابط Apps Script (Web app URL)
-async function api(body,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+let LASTERR='';
+async function api(body,ms=8000){LASTERR='';const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c.signal});if(!r.ok)LASTERR='http'+r.status;
+try{return await r.json()}catch(e){LASTERR=LASTERR||'html';throw e}}
+catch(e){LASTERR=LASTERR||(e&&e.name==='AbortError'?'timeout':'net');throw e}finally{clearTimeout(t)}}
+const regFail=r=>!(r&&(r.ok||(r.error&&!/^خطأ/.test(r.error))));
+function askRetry(){return new Promise(res=>{const d=document.createElement('div');d.id='retryq';d.innerHTML='<div class="wb"><h3 class="dh">السيرفر مش بيرد</h3><p>ممكن النت ضعيف. جرّب تاني، ولو لسه ابعت الأوردر من غير رقم (الكاشير هيدوّر عليه بموبايلك).</p><button type="button" class="main-btn" data-rq="1">🔁 جرّب تاني</button><br><button type="button" class="lnk" data-rq="0" style="margin-top:8px">ابعت من غير رقم</button></div>';document.body.appendChild(d);d.onclick=e=>{const b=e.target.closest('[data-rq]');if(!b)return;d.remove();res(b.dataset.rq==='1')}})}
 let RERR='';
 async function refresh(p){if(!API||!/^01[0125]\d{8}$/.test(p||''))return;try{const r=await api({a:'status',phone:p});RERR=r.ok?(r.ranks?'':'old'):'srv';if(r.ok){rankUp(p,r.rankIndex,r.ranks);saveW(p,{s:r.credit,tot:r.total,ranks:r.ranks,ri:r.rankIndex,gf:r.gifts,w:r.prizes.map(x=>({t:x.prize,d:new Date(x.time).toLocaleDateString('ar-EG'),win:true,code:x.code,claimed:x.status!=='لم يُسلَّم'}))})}}catch(e){RERR='net'}loy();renderRank()}
 function wal(p){return W0[p]||{s:0,w:[]}}
@@ -731,7 +741,7 @@ const open=(k.w.gf||[]).filter(g=>!g.claimed),gift=open.length?open.map(g=>`<but
 box.innerHTML=`<div class="rank rc${Math.min(k.i,4)}" style="${rvars(k.i)}"><div class="rk">${badge(k.i,56)}<div><b>${k.cur.n}</b><br><small>${Math.round(k.t)} نقطة خبرة</small></div></div><div class="bar1"><i style="width:${k.pct}%"></i></div>${k.nx?`<div>باقي <b>${Math.ceil(k.nx.min-k.t)}</b> نقطة على ${k.nx.n}</div>`:'<div>🏆 وصلت لأعلى رتبة!</div>'}${gift}</div><div class="rlist">${k.R.map((x,j)=>`<div class="${j===k.i?'cur':''}">${badge(j,26)}<span><b>${x.n}</b><br><small>من ${x.min} نقطة${x.gift?' · '+(x.gift==='سري للغاية'?'🤫 سري للغاية':x.gift):''}</small></span></div>`).join('')}</div><small>كل جنيه مشتريات مؤكدة = نقطة. التأكيد بياخد دقائق من بعد الدفع.</small>`}
 document.addEventListener('click',e=>{if(e.target.closest('#rankbar'))openPop('b-rank')});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rankbar')openPop('b-rank')});
-setInterval(()=>{!document.hidden&&API&&phn()&&refresh(phn())},6e4);renderRank();
+setInterval(()=>{!document.hidden&&API&&phn()&&refresh(phn())},18e4);renderRank();
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rg]');if(!b)return;const p=phn();b.disabled=true;const win=window.open('about:blank','_blank');let q;try{q=await api({a:'rgift',phone:p,i:+b.dataset.rg})}catch(x){}
 if(q&&q.ok){const u='https://wa.me/'+WA+'?text='+encodeURIComponent('هدية رتبة '+q.rank+': '+q.prize+'\nالكود: '+q.code+'\nالموبايل: '+p);win?win.location.href=u:location.href=u;refresh(p)}else{win&&win.close();b.disabled=false;toast((q&&q.error)||'النت ضعيف، جرب تاني')}});
 /* تأكيد إن رسالة الأوردر اتبعتت على واتساب فعلًا */
