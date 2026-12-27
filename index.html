@@ -9,9 +9,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"></noscript>
 <style>
 :root{--ink:#06301a;--leaf:#0d5c2c;--mint:#eef2ea;--paper:#eceef0;--lime:#c9a45c;--line:#e4e5dc;--mut:#76806f;--r:18px;
 --f:'Cairo',Tahoma,Arial,sans-serif;--d:'Reem Kufi','Cairo',Tahoma,sans-serif}
@@ -316,6 +315,22 @@ main{background:linear-gradient(180deg,var(--m1),var(--m2))!important}
 .pay[data-sel=vf] .b-vf,.pay[data-sel=insta] .b-insta{display:block}
 .paybox .num{font-size:20px;letter-spacing:1px;direction:ltr;display:inline-block}.paybox button{border:0;background:#14532d;color:#fff;border-radius:8px;padding:3px 10px}
 #sentq{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:14px}#sentq .wb{text-align:center}#sentq .main-btn,#sentq .gbtn{width:100%}
+.how,.steps{background:#e8ebee;border:1px solid #c3c8ce;border-radius:12px;padding:10px 14px;margin:10px 0;line-height:1.9;text-align:right;font-size:14px}
+.how ol,.steps{margin:4px 0 0;padding-inline-start:22px}.steps{padding:10px 30px 10px 14px}
+.liteart{display:none}.lite .liteart{display:flex;position:absolute;inset:auto 0 22px;justify-content:center;font-size:56px;z-index:1}
+.lite .aurora,.lite .shoot,.lite .greet{animation:none}.lite .shoot,.lite .aurora{display:none}
+.lite .garland i{animation:none;opacity:1}.lite #village *{animation:none!important}.lite .sm{opacity:0}
+/* أداء: أنيميشن بخطوات بدل حركة مستمرة (إعادة رسم أقل بكتير) */
+.bl,.wn,.st,.gl,.garland i{animation-timing-function:steps(1,end)!important}
+.sm{animation-timing-function:steps(10,end)!important}
+.greet{animation:none!important}
+#top button:first-child{animation:none!important;box-shadow:0 4px 0 #8f650a!important}
+#offbtn.hot{animation:none!important;box-shadow:0 4px 0 #8a1f0d!important}
+#top button:first-child::before,#offbtn.hot::before{content:"";position:absolute;inset:-2px;border-radius:14px;pointer-events:none;opacity:.35;animation:pulseO 1.6s ease-in-out infinite alternate}
+#top button:first-child::before{box-shadow:0 0 22px 2px rgba(255,216,107,.95)}
+#offbtn.hot::before{box-shadow:0 0 24px 3px rgba(255,140,50,.95)}
+@keyframes pulseO{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#top button::before{animation:none!important}}
 </style>
 </head>
 <body>
@@ -332,7 +347,7 @@ main{background:linear-gradient(180deg,var(--m1),var(--m2))!important}
  <nav id="nav" aria-label="أقسام المنيو"></nav>
 </header>
 
-<section class="xmas" aria-label="أجواء رأس السنة"><div class="garland" id="garland" aria-hidden="true"></div><button type="button" id="snd" aria-label="تشغيل أو إيقاف الصوت">🔊</button><div class="aurora" aria-hidden="true"></div><div id="village" aria-hidden="true"></div><div class="shoot s1" aria-hidden="true"></div><div class="shoot s2" aria-hidden="true"></div><div class="greet">🎄 كل سنة وإنتم طيبين 🎄</div><canvas id="x3d" role="img" aria-label="شجرة كريسماس وبابا نويل وغزال بيجر عربة"></canvas></section>
+<section class="xmas" aria-label="أجواء رأس السنة"><div class="garland" id="garland" aria-hidden="true"></div><button type="button" id="snd" aria-label="تشغيل أو إيقاف الصوت">🔊</button><div class="aurora" aria-hidden="true"></div><div class="liteart" aria-hidden="true">🎄🎅🎁</div><div id="village" aria-hidden="true"></div><div class="shoot s1" aria-hidden="true"></div><div class="shoot s2" aria-hidden="true"></div><div class="greet">🎄 كل سنة وإنتم طيبين 🎄</div><canvas id="x3d" role="img" aria-label="شجرة كريسماس وبابا نويل وغزال بيجر عربة"></canvas></section>
 <section class="hero">
  <svg class="tree" viewBox="0 0 160 230" aria-label="شجرة كريسماس" role="img"><polygon points="80,22 128,92 32,92" fill="#1f8a45"/><polygon points="80,58 140,134 20,134" fill="#177a38"/><polygon points="80,98 150,180 10,180" fill="#0f6a2c"/><rect x="70" y="180" width="20" height="22" fill="#6b4a2b"/><polygon class="star" points="80,2 84,14 97,14 87,22 91,35 80,27 69,35 73,22 63,14 76,14" fill="#ffd86b"/><circle class="lt" cx="80" cy="50" r="4.5" fill="#ffd86b"/><circle class="lt" cx="62" cy="88" r="4.5" fill="#fff"/><circle class="lt" cx="98" cy="92" r="4.5" fill="#e0524d"/><circle class="lt" cx="45" cy="128" r="4.5" fill="#ffd86b"/><circle class="lt" cx="80" cy="124" r="4.5" fill="#e0524d"/><circle class="lt" cx="116" cy="130" r="4.5" fill="#fff"/><circle class="lt" cx="30" cy="168" r="4.5" fill="#fff"/><circle class="lt" cx="64" cy="166" r="4.5" fill="#ffd86b"/><circle class="lt" cx="100" cy="168" r="4.5" fill="#e0524d"/><circle class="lt" cx="132" cy="170" r="4.5" fill="#ffd86b"/><rect x="22" y="200" width="26" height="24" rx="2" fill="#e0524d"/><rect x="33" y="200" width="4" height="24" fill="#ffd86b"/><rect x="112" y="206" width="24" height="18" rx="2" fill="#ffd86b"/><rect x="122" y="206" width="4" height="18" fill="#e0524d"/></svg>
  <div class="hero-in">
@@ -392,6 +407,7 @@ const dsc=()=>0;
 
 
 let grp=0;
+function howBox(){return'<div class="how"><b>📌 طريقة الطلب:</b><ol><li>اضغط «ابعت الأوردر على واتساب».</li><li>هيفتح واتساب برسالة جاهزة، <b>اضغط «إرسال»</b> هناك.</li><li>ارجع للتطبيق واضغط «أيوه، بعتّها».</li><li>استنى الكاشير يأكد، ومشترياتك بتتحسب بعد تأكيد الدفع.</li></ol></div>'}
 function payBox(h){const av=payAv(),sel=av.includes(payM)?payM:av[0];payM=sel;
 const chip=(k,t)=>`<button type="button" data-pay="${k}" class="${sel===k?'on':''}">${t}</button>`;
 const box=(k,t,num)=>`<div class="paybox b-${k}">حوّل <b>${money(net())}</b> على ${t} للرقم:<br><b class="num">${num}</b> <button type="button" data-copy="${num}">نسخ</button><br><small>بعد التحويل ابعت صورة إيصال التحويل على واتساب مع الأوردر. الأوردر بيتأكد لما الكاشير يتأكد من وصول المبلغ.</small></div>`;
@@ -455,11 +471,11 @@ function view(){
   const h=type==='hall',d=type==='del';
   pn.innerHTML=`<button class="back" data-a="back">‹ رجوع للسلة</button><div class="ph"><h3>الطلب هيكون…</h3><button class="x" data-a="close" aria-label="إغلاق">×</button></div>
   <div class="tiles"><button class="tile${h?' on':''}" data-a="type" data-t="hall"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16M6 10v10M18 10v10M3 10l1-5h16l1 5"/></svg></i><b>في الصالة</b><small>هنوصله لترابيزتك</small></button><button class="tile${d?' on':''}" data-a="type" data-t="del"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-8h-3M12 9h4l2 8"/></svg></i><b>دليفري</b><small>لحد باب البيت</small></button></div>
-  ${type?`<div class="fields">${h?fld('table','رقم الترابيزة *','مثال: 12','inputmode="numeric"')+fld('phone','رقم موبايلك (اختياري، لحساب هديتك)','01xxxxxxxxx','inputmode="tel"'):fld('name','الاسم *','اسمك')+fld('addr','العنوان بالتفصيل *','الشارع، رقم العمارة، علامة مميزة')+fld('phone','رقم التليفون *','01xxxxxxxxx','inputmode="tel"')}${fld('notes','ملاحظات (اختياري)','مثال: من غير بصل، سكر زيادة')}${payBox(h)}<div class="sum"><span>الإجمالي (${count()} قطعة)</span><span>${money(net())}</span></div><button class="main-btn wa" data-a="send">ابعت الأوردر على واتساب</button></div>`:'<p class="empty" style="padding:18px 0">اختار نوع الطلب عشان نكمّل.</p>'}`
+  ${type?`<div class="fields">${h?fld('table','رقم الترابيزة *','مثال: 12','inputmode="numeric"')+fld('phone','رقم موبايلك (اختياري، لحساب هديتك)','01xxxxxxxxx','inputmode="tel"'):fld('name','الاسم *','اسمك')+fld('addr','العنوان بالتفصيل *','الشارع، رقم العمارة، علامة مميزة')+fld('phone','رقم التليفون *','01xxxxxxxxx','inputmode="tel"')}${fld('notes','ملاحظات (اختياري)','مثال: من غير بصل، سكر زيادة')}${payBox(h)}${howBox()}<div class="sum"><span>الإجمالي (${count()} قطعة)</span><span>${money(net())}</span></div><button class="main-btn wa" data-a="send">ابعت الأوردر على واتساب</button></div>`:'<p class="empty" style="padding:18px 0">اختار نوع الطلب عشان نكمّل.</p>'}`
  }else if(step==='review'||step==='rdone'){
   pn.innerHTML=step==='rdone'?`<div class="done"><div class="ok">✓</div><h3 class="dh">شكراً على رأيك</h3><p>رسالتك وصلت لفريق سيتي كافيه.</p><button class="main-btn" data-a="close">تمام</button></div>`:`<div class="ph"><h3>قيّم تجربتك</h3><button class="x" data-a="close" aria-label="إغلاق">×</button></div>${[['sv','الخدمة'],['fd','الأكل'],['dr','المشروبات']].map(([q,t])=>`<div style="text-align:center;font-weight:800;margin-top:10px">${t}</div><div class="stars" style="margin:2px 0">${[1,2,3,4,5].map(i=>`<button type="button" data-a="star" data-k="${q}" data-s="${i}" class="${i<=(rv[q]||0)?'on':''}" aria-label="${t} ${i} من 5">★</button>`).join('')}</div>`).join('')}<div class="err" id="e_stars" style="text-align:center"></div>${fld('rname','اسمك (اختياري)','اسمك')}${fld('rtext','ملاحظاتك','اكتب اللي عجبك أو اللي نقدر نحسّنه')}<button class="main-btn wa" data-a="rsend">ابعت التقييم</button>`
  }else{
-  pn.innerHTML=`<div class="done"><div class="ok">✓</div><h3 class="dh">طلبك جاهز للإرسال</h3><p>اتفتح واتساب برسالة فيها تفاصيل الأوردر. اضغط إرسال هناك عشان نبدأ نجهزه.<br>لو ما اتفتحش، <a href="${done}" target="_blank" rel="noopener" style="color:var(--leaf);font-weight:800">اضغط هنا</a>.</p>${last.ph?prog(last.ph,last.amt):'<div class="loy"><b>اكتب رقم موبايلك في الطلب عشان مشترياتك تتحسب لعجلة الحظ.</b></div>'}<button class="main-btn" data-a="review" style="background:#fff;color:var(--ink);border:1.5px solid var(--ink)">قيّم تجربتك</button><button class="main-btn" data-a="new">طلب جديد</button></div>`
+  pn.innerHTML=`<div class="done"><div class="ok">✓</div><h3 class="dh">طلبك جاهز للإرسال</h3><ol class="steps"><li>${last.id?'✅ الأوردر اتسجّل برقم <b>#'+last.id+'</b>':'⚠ الأوردر ما اتسجّلش على السيرفر'}</li><li>اتفتح واتساب برسالة جاهزة: <b>اضغط «إرسال» هناك</b> (لو ما اتفتحش <a href="${done}" target="_blank" rel="noopener" style="color:var(--leaf);font-weight:800">اضغط هنا</a>)</li><li>ارجع هنا واضغط <b>«أيوه، بعتّها»</b></li><li>استنى الكاشير يأكد الدفع، وبعدها بتتحسب نقطك</li></ol>${last.ph?prog(last.ph,last.amt):'<div class="loy"><b>اكتب رقم موبايلك في الطلب عشان مشترياتك تتحسب لعجلة الحظ.</b></div>'}<button class="main-btn" data-a="review" style="background:#fff;color:var(--ink);border:1.5px solid var(--ink)">قيّم تجربتك</button><button class="main-btn" data-a="new">طلب جديد</button></div>`
  }
 }
 let done='',last={n:0},rv={s:0},W0={};try{W0=JSON.parse(localStorage.getItem('cc_w')||'{}')}catch(e){}let V={};try{V=JSON.parse(localStorage.getItem('cc_v')||'{}')}catch(e){}
@@ -489,11 +505,11 @@ async function send(){
  }
  if(f){f.focus();return}
  const ph=P(),pok=PHN.test(ph);let tot=net(),pm=payAv().includes(payM)?payM:payAv()[0],pml=({cash:type==='hall'?'كاش في الصالة':'دفع عند الاستلام',vf:'فودافون كاش (هيبعت صورة التحويل)',insta:'إنستاباي (هيبعت صورة التحويل)'})[pm];last.ph=pok?ph:'';last.amt=tot;last.id=0;if(pok&&!API){const w=wal(ph);last.id=Date.now().toString(36).slice(-5).toUpperCase()+(10+Math.floor(Math.random()*90));w.s+=tot;w.o=(w.o||[]).concat({id:last.id,a:tot}).slice(-30);saveW(ph,w)}const win=API&&pok?window.open('about:blank','_blank'):null;
- if(API&&pok){toast('بنسجّل الأوردر...');let r=null;try{r=await api({a:'order',phone:ph,amount:tot,pay:pml,items:cart.map(x=>({c:x.c,n:x.n,z:x.z,q:x.q})),details:cart.map(x=>x.q+'x '+x.n+(x.z?' ('+x.z+')':'')).join('، ')},9000)}catch(e){}
+ if(API&&pok){toast('بنسجّل الأوردر...');let r=null;for(let k=0;k<2&&!(r&&(r.ok||r.error));k++){if(k)toast('بنحاول تاني...');try{r=await api({a:'order',phone:ph,amount:tot,pay:pml,kind:type==='hall'?'hall':'del',name:v('name'),place:type==='hall'?('ترابيزة '+en(v('table'))):v('addr'),items:cart.map(x=>({c:x.c,n:x.n,z:x.z,q:x.q})),details:cart.map(x=>x.q+'x '+x.n+(x.z?' ('+x.z+')':'')).join('، ')},k?15000:10000)}catch(e){}}
   if(r&&r.error==='item_unknown'){win&&win.close();toast('الصنف "'+(r.item||'')+'" مش متاح بالسعر ده دلوقتي. حدّث الصفحة وجرب تاني.');return}
   if(r&&r.ok){last.id=r.id;if(r.total&&Math.abs(r.total-tot)>.5){toast('الإجمالي اتحسب '+r.total+' جنيه حسب الأسعار الحالية');tot=+r.total;last.amt=tot}}
   else if(r&&r.error){win&&win.close();toast(r.error);return}}
- let m='طلب جديد - CITY CAFE\n'+(last.id?'رقم الأوردر: #'+last.id+'\n':'');
+ let m='طلب جديد - CITY CAFE\n'+(last.id?'رقم الأوردر: #'+last.id+'\n':(API&&pok?'⚠ مفيش رقم أوردر (السيرفر ما ردّش). دور على الأوردر بموبايل العميل\n':''));
  if(type==='hall')m+='نوع الطلب: في الصالة\nرقم الترابيزة: '+en(v('table'))+'\n'+(pok?'الموبايل: '+ph+'\n':'');
  else m+='نوع الطلب: دليفري\nالاسم: '+v('name')+'\nالعنوان: '+v('addr')+'\nالتليفون: '+ph+'\n';
  m+='\nتفاصيل الطلب:\n'+cart.map(x=>`${x.q} × ${x.n}${x.z?' ('+x.z+')':''} = ${x.p*x.q} جنيه`).join('\n')+'\n\nالمجموع: '+sub()+' جنيه\nالإجمالي: '+tot+' جنيه';
@@ -528,6 +544,9 @@ lose(){tone(330,.25,0,'sine',.12,220);tone(247,.3,.2,'sine',.1,165)},
 toggle(){mute=!mute;try{localStorage.setItem('cc_mute',mute?'1':'0')}catch(e){}!mute&&this.click();return mute},get muted(){return mute}}})();
 (function(){const b=document.getElementById('snd');if(!b)return;const up=()=>b.textContent=sfx.muted?'🔇':'🔊';up();b.onclick=e=>{e.stopPropagation();sfx.toggle();up()};
 document.addEventListener('click',e=>{if(e.target.closest('#snd'))return;if(e.target.closest('button,a,summary,.it,[data-a]'))sfx.click()},true)})();
+const LITE=/[?&]lite=0/.test(location.search)?false:(/[?&]lite=1/.test(location.search)||(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2);;
+/* الوضع الخفيف للأجهزة الضعيفة فقط (?lite=1 يفرضه، ?lite=0 يلغيه) */
+if(LITE)document.documentElement.classList.add('lite');
 const PAY={cash:true,vf:'01200053434',insta:'01200053434'}; // cash:false لو عايز تشيل الكاش
 let payM='';
 const payAv=()=>{const a=[PAY.cash&&'cash',PAY.vf&&'vf',PAY.insta&&'insta'].filter(Boolean);return a.length?a:['cash']};
@@ -575,7 +594,7 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 (function(){if(still)return;const c=document.createElement('canvas');c.id='fx';c.setAttribute('aria-hidden','true');document.body.appendChild(c);const x=c.getContext('2d');let W,H;const fit=()=>{W=c.width=innerWidth;H=c.height=innerHeight};fit();addEventListener('resize',fit);
 const sp=document.createElement('canvas');sp.width=sp.height=32;const q=sp.getContext('2d'),gr=q.createRadialGradient(16,16,0,16,16,16);
 gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.45,'rgba(245,250,255,.95)');gr.addColorStop(.7,'rgba(150,180,210,.45)');gr.addColorStop(1,'rgba(150,180,210,0)');q.fillStyle=gr;q.fillRect(0,0,32,32);
-const F=Array.from({length:innerWidth<700?140:300},()=>{const z=Math.random()**2;return{x:Math.random()*W,y:Math.random()*H,z,r:2.5+z*11,p:Math.random()*7}});
+const F=Array.from({length:LITE?50:(innerWidth<700?100:260)},()=>{const z=Math.random()**2;return{x:Math.random()*W,y:Math.random()*H,z,r:2.5+z*11,p:Math.random()*7}});
 (function d(t){requestAnimationFrame(d);if(document.hidden||t-(d.l||0)<32)return;d.l=t;x.clearRect(0,0,W,H);const wind=Math.sin(t/4000)*.6;for(const f of F){f.y+=(.35+f.z*1.8)*2;f.x+=(wind*(.3+f.z)+Math.sin(t/800+f.p)*.35)*2;if(f.y>H){f.y=-12;f.x=Math.random()*W}f.x=(f.x+W)%W;x.globalAlpha=f.z>.75?.6:.95;x.drawImage(sp,f.x-f.r/2,f.y-f.r/2,f.r,f.r)}})(0)})();
 
 /* شجرة وبابا نويل 3D */
@@ -627,7 +646,7 @@ add(F,new T.BoxGeometry(2.4,.025,.025),0xd9a520,1.5,.9,.1);add(F,new T.BoxGeomet
 let vis=5;const fit=()=>{const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.position.z=Math.max(3.95/.2867,3.4/(.2867*C.aspect));vis=C.position.z*.2867*C.aspect;C.updateProjectionMatrix();R.render(S,C)};fit();addEventListener('resize',fit);
 if(still)return;let on=true;new IntersectionObserver(e=>on=e[0].isIntersecting).observe(cv);
 (function d(t){if(on&&!document.hidden&&t-(d.l||0)>=32){d.l=t;tree.rotation.y=t/4000;star.rotation.y=t/600;s.rotation.y=Math.sin(t/1400)*.35;wave.rotation.z=1.5+Math.sin(t/220)*.35;lights.forEach((l,i)=>l.material.emissiveIntensity=.5+.5*Math.sin(t/300+i));F.position.x=((t/1000*1.5)%((vis+4)*2))-vis-2;F.position.y=5.2+Math.sin(t/450)*.22;F.rotation.z=Math.cos(t/450)*.04;sb.forEach((b,i)=>b.material.emissiveIntensity=Math.sin(t/170+i*1.7)>0?1.3:.08);D.forEach((d,k)=>{d.userData.legs.forEach((l,i)=>l.rotation.z=Math.sin(t/110+i*1.6+k)*.7);d.userData.nose.material.emissiveIntensity=.6+.6*Math.sin(t/200)});R.render(S,C)}requestAnimationFrame(d)})(0)}
-addEventListener('load',()=>setTimeout(()=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';sc.onload=boot3d;sc.onerror=()=>{const c=$('#x3d');c&&c.remove()};document.head.appendChild(sc)},300));
+addEventListener('load',()=>setTimeout(()=>{if(LITE){const c=$('#x3d');c&&c.remove();return}const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';sc.onload=boot3d;sc.onerror=()=>{const c=$('#x3d');c&&c.remove()};document.head.appendChild(sc)},300));
 /* الشريط يصغر مع النزول: يفضل الأقسام بس */
 (function(){const h=document.querySelector('header.top'),g=document.getElementById('grp');const fit=()=>{const off=g.offsetTop;h.style.top=`calc(env(safe-area-inset-top, 0px) - ${off}px)`;document.documentElement.style.scrollPaddingTop=(h.offsetHeight-off+14)+'px'};fit();addEventListener('resize',fit);addEventListener('load',fit);document.fonts&&document.fonts.ready.then(fit)})();
 /* نوافذ منبثقة بدل الأقسام الطويلة */
@@ -682,7 +701,7 @@ o=o.replace(/<rect class="wn" (.*?) style="[^"]*"\/>/g,(m,rest)=>(WN[q++%2].push
 o=o.replace(/<circle class="st" (.*?) style="[^"]*"\/>/g,(m,rest)=>(ST[q++%2].push(`<circle ${rest}/>`),''));
 o+=G.map((a,i)=>`<g class="bl b${i}">${a.join('')}</g>`).join('')+WN.map((a,i)=>`<g class="wn" style="animation-delay:${i*1.4}s">${a.join('')}</g>`).join('')+ST.map((a,i)=>`<g class="st" style="animation-delay:${i*1.5}s">${a.join('')}</g>`).join('');
 box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf2fa"/><stop offset="1" stop-color="#b9cfe4"/></linearGradient></defs>${o}</svg>`}
-draw();const xm=box.parentElement;new IntersectionObserver(e=>xm.classList.toggle('paused',!e[0].isIntersecting)).observe(xm);document.addEventListener('visibilitychange',()=>xm.classList.toggle('paused',document.hidden));let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(draw,150)})})();
+(window.requestIdleCallback||setTimeout)(draw,{timeout:700});const xm=box.parentElement;new IntersectionObserver(e=>xm.classList.toggle('paused',!e[0].isIntersecting)).observe(xm);document.addEventListener('visibilitychange',()=>xm.classList.toggle('paused',document.hidden));let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(draw,150)})})();
 document.addEventListener('click',e=>{if(e.target.closest('#grp button,#nav button,#top button'))navigator.vibrate&&navigator.vibrate(8)});
 /* العروض بعداد وقت (من صفحة Offers في الشيت) */
 let OFF=[],offDelta=0,OFFERR=false;
@@ -719,12 +738,14 @@ if(q&&q.ok){const u='https://wa.me/'+WA+'?text='+encodeURIComponent('هدية ر
 function sentSet(o){try{localStorage.setItem('cc_sendchk',JSON.stringify(o))}catch(e){}}
 function sentGet(){try{return JSON.parse(localStorage.getItem('cc_sendchk')||'null')}catch(e){return null}}
 function sentClear(){try{localStorage.removeItem('cc_sendchk')}catch(e){}const q=document.getElementById('sentq');q&&q.remove()}
-function askSent(){const p=sentGet();if(!p)return;if(Date.now()-p.t>6*36e5)return sentClear();if(document.getElementById('sentq'))return;
-const d=document.createElement('div');d.id='sentq';d.innerHTML=`<div class="wb"><h3 class="dh">أوردر #${p.id}</h3><p>هل بعتّ رسالة الأوردر على واتساب؟</p><button type="button" class="main-btn" data-sq="yes">✅ أيوه، بعتّها</button><button type="button" class="gbtn" data-sq="again" style="margin-top:8px">🔁 لأ، افتح واتساب تاني</button><br><button type="button" class="lnk" data-sq="cancel" style="margin-top:8px">إلغاء الأوردر</button><p><small>الأوردر مش بيتحسب لحد ما الكاشير يتأكد من الدفع.</small></p></div>`;document.body.appendChild(d)}
+function askSent(){const p=sentGet();if(!p||(p.snooze&&p.snooze>Date.now()))return;if(Date.now()-p.t>6*36e5)return sentClear();if(document.getElementById('sentq'))return;
+const d=document.createElement('div');d.id='sentq';d.innerHTML=`<div class="wb"><button type="button" class="x" data-sq="later" aria-label="إغلاق">×</button><h3 class="dh">أوردر #${p.id}</h3><p>هل بعتّ رسالة الأوردر على واتساب؟</p><button type="button" class="main-btn" data-sq="yes">✅ أيوه، بعتّها</button><button type="button" class="gbtn" data-sq="again" style="margin-top:8px">🔁 لأ، افتح واتساب تاني</button><br><button type="button" class="lnk" data-sq="cancel" style="margin-top:8px">إلغاء الأوردر</button><p><small>الأوردر مش بيتحسب لحد ما الكاشير يتأكد من الدفع.</small></p></div>`;document.body.appendChild(d)}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-sq]');if(!b)return;const p=sentGet();if(!p)return sentClear();
+if(b.dataset.sq==='later'){p.snooze=Date.now()+3e5;sentSet(p);const q=document.getElementById('sentq');q&&q.remove();return}
 if(b.dataset.sq==='again'){window.open(p.url,'_blank');return}
 b.disabled=true;let r=null;try{r=await api({a:b.dataset.sq==='yes'?'sent':'cancelmine',phone:p.phone,id:p.id})}catch(x){}
 if(r&&(r.ok||/اتعالج|مش موجود/.test(r.error||''))){sentClear();toast(b.dataset.sq==='yes'?'تمام ✅ الأوردر اتسجل وهيتأكد من الكاشير بعد الدفع':'اتلغى الأوردر #'+p.id)}else{b.disabled=false;toast('النت ضعيف، جرب تاني')}});
+document.addEventListener('click',e=>{if(e.target.id==='sentq'){const p=sentGet();if(p){p.snooze=Date.now()+3e5;sentSet(p)}e.target.remove()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(askSent,700)});setTimeout(askSent,2500);
 </script>
 </body>

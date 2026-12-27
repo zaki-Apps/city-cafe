@@ -16,6 +16,7 @@ input{font:inherit;padding:10px;border:1px solid #c3c8ce;border-radius:10px;widt
 .btn{border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:800;color:#fff;background:#14532d;flex:1;text-align:center;text-decoration:none}
 .btn.red{background:#b42318}.btn.wa{background:#128c4a}
 .err{color:#b42318;font-weight:700;margin:8px 0}.empty{text-align:center;color:#6b7280;padding:30px}
+.late{border-color:#b42318!important;box-shadow:0 0 0 2px rgba(180,35,24,.25)}
 </style></head><body>
 <header><b>🧾 كاشير سيتي كافيه</b><span id="st" class="m" style="color:#cbd5e1"></span></header>
 <main id="app"><div class="card"><h3>جاري التحميل...</h3><div class="m">لو الصفحة وقفت هنا، افتح الرابط من المتصفح مباشرة (مش من ملف مرسل على واتساب).</div></div></main>
@@ -25,37 +26,52 @@ const $=s=>document.querySelector(s),app=$('#app');const mem={get:k=>{try{return
 async function call(b){if(!API)throw new Error('لسه ما حطيتش رابط API في admin.html');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...b,pw})});return r.json()}
 const money=n=>(+(+n).toFixed(2))+' جنيه',ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'دلوقتي':m<60?m+' دقيقة':Math.round(m/60)+' ساعة'};
 const wa=(ph,t)=>'https://wa.me/20'+ph.slice(1)+'?text='+encodeURIComponent(t);
+const clock=t=>new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+const who=o=>`<div><b>${o.kind==='صالة'?'🪑 '+esc(o.place||'صالة'):'🛵 دليفري'+(o.name?' · '+esc(o.name):'')}</b> · 📞 ${o.phone}</div>${o.kind==='دليفري'&&o.place?`<div class="m">📍 ${esc(o.place)}</div>`:''}`;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function login(msg){clearInterval(timer);app.innerHTML=`<div class="card"><h3>دخول الكاشير</h3><input id="pw" type="password" placeholder="كلمة السر"><div class="err">${msg||''}</div><button class="btn" id="go">دخول</button></div><div class="card" id="srv">جاري فحص السيرفر...</div>`;checkServer();
 $('#go').onclick=async()=>{pw=$('#pw').value;try{const r=await call({a:'pending'});if(!r.ok)return login(r.error);mem.set('pw',pw);start()}catch(e){login(e.message)}}}
-function start(){app.innerHTML=`<div id="srv" class="m" style="padding:8px 12px"></div><nav><button data-t="pending">الأوردرات</button><button data-t="prizes">الجوايز</button><button data-t="lookup">بحث</button></nav><div id="box"></div>`;
+function start(){app.innerHTML=`<div id="srv" class="m" style="padding:8px 12px"></div><nav><button data-t="pending">الأوردرات</button><button data-t="prizes">الجوايز</button><button data-t="lookup">سجل العملاء</button></nav><div id="box"></div>`;
 app.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});checkServer();draw();timer=setInterval(()=>tab==='pending'&&draw(true),15000)}
 async function draw(quiet){app.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));const box=$('#box');
 try{if(tab==='pending'){const r=await call({a:'pending'});if(!r.ok)return login(r.error);
 if(known>=0&&r.orders.length>known)beep();known=r.orders.length;$('#st').textContent=r.orders.length+' معلّق';
-if(!$('#lst'))box.innerHTML=`<div class="card"><div class="m">وصلتك رسالة؟ اكتب رقم الأوردر اللي فيها:</div><div class="row"><input id="oid" inputmode="numeric" placeholder="مثال: 1042"><button class="btn" id="fo" style="flex:none;padding:11px 18px">بحث</button></div><div id="fres"></div></div><div id="lst"></div>`,$('#fo').onclick=findOrder;
+if(!$('#lst'))box.innerHTML=`<div class="card"><div class="m">وصلتك رسالة؟ اكتب <b>رقم الأوردر</b> اللي فيها، أو <b>موبايل العميل</b> لو الرسالة من غير رقم:</div><div class="row"><input id="oid" inputmode="numeric" placeholder="1042 أو 01012345678"><button class="btn" id="fo" style="flex:none;padding:11px 18px">بحث</button></div><div id="fres"></div></div>
+<details class="card"><summary><b>➕ أوردر استلمته من غير رقم</b></summary><div class="m">لو ملقيتوش بالبحث، سجّله من هنا بعد ما تستلم الفلوس.</div><div class="row"><input id="mph" inputmode="tel" placeholder="موبايل العميل"></div><div class="row"><input id="mam" type="number" inputmode="decimal" placeholder="المبلغ المستلم"></div><div class="row"><button class="btn" id="mgo">سجّل وأضف النقط</button></div><div id="mres"></div></details><div id="lst"></div>`,$('#fo').onclick=findOrder,$('#mgo').onclick=addManual;
 const all=[...r.orders,...(r.drafts||[])],dup=o=>all.some(x=>x.id!==o.id&&x.phone===o.phone&&x.amount===o.amount&&Math.abs(x.time-o.time)<36e5);
 const TAG={'قيد التنفيذ':'✅ العميل أكد الإرسال','مسودة':'📝 مسودة','ملغي تلقائي':'♻️ اتلغى تلقائي'};
-window.ocard=o=>`<div class="card" id="o${o.id}"><h3>#${o.id} · ${money(o.amount)}</h3><div class="m">${o.phone} · من ${ago(o.time)} · ${TAG[o.status]||''}</div>${dup(o)?'<div class="err">⚠ فيه أوردر تاني لنفس الرقم والمبلغ، اتأكد إنك مش بتحسبه مرتين</div>':''}<div class="${o.details.includes('⚠')?'err':'m'}">${esc(o.details)}</div>
+window.ocard=o=>`<div class="card${o.status==='قيد التنفيذ'&&Date.now()-o.time>9e5?' late':''}" id="o${o.id}"><h3>#${o.id} · ${money(o.amount)}</h3>${who(o)}<div class="m">🕐 ${clock(o.time)} · من ${ago(o.time)} · ${TAG[o.status]||''}</div>${dup(o)?'<div class="err">⚠ فيه أوردر تاني لنفس الرقم والمبلغ، اتأكد إنك مش بتحسبه مرتين</div>':''}<div class="${o.details.includes('⚠')?'err':'m'}">${esc(o.details)}</div>
 <div class="row"><input type="number" inputmode="decimal" value="${o.amount}" aria-label="المبلغ الفعلي"></div><div class="row"><button class="btn" data-ok="${o.id}">✅ تم الدفع</button><button class="btn red" data-no="${o.id}">❌ ملغي</button></div></div>`;
 $('#lst').innerHTML=(r.orders.length?r.orders.map(ocard).join(''):'<div class="empty">مفيش أوردرات معلّقة</div>')+((r.drafts||[]).length?`<details class="card"><summary><b>📝 مسودات (${r.drafts.length})</b> <span class="m">العميل ما أكدش إنه بعت الرسالة. أكّد بس لو الرسالة وصلتك فعلًا.</span></summary>${r.drafts.map(ocard).join('')}</details>`:'');
 bindCards($('#lst'))}
 else if(tab==='prizes'){const r=await call({a:'prizes'});box.innerHTML=r.prizes.length?r.prizes.map(p=>`<div class="card"><h3>${p.status==='تم الطلب'?'📩 طلب استلام: ':''}${esc(p.prize)}</h3><div class="m">${p.phone} · كود: <b>${esc(p.code)}</b> · ${ago(p.time)}</div><div class="row"><button class="btn" data-d="${p.id}">🎁 تم التسليم</button></div></div>`).join(''):'<div class="empty">مفيش جوايز مستنية</div>';
 box.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await call({a:'deliver',id:b.dataset.d});r.ok?draw():(alert(r.error),draw())})}
-else{box.innerHTML='<div class="card"><input id="q" inputmode="tel" placeholder="رقم موبايل العميل"><div class="row"><button class="btn" id="s">بحث</button></div></div><div id="res"></div>';
-$('#s').onclick=async()=>{const r=await call({a:'lookup',phone:$('#q').value.replace(/\D/g,'')});$('#res').innerHTML=r.ok?`<div class="card"><h3>${r.rank||''} · خبرة ${Math.round(r.total||0)} نقطة</h3><div class="m">رصيد عجلة الحظ: ${money(r.credit)}</div>${r.prizes.map(p=>`<div class="m">${esc(p.prize)} · ${esc(p.status)} · ${esc(p.code)}</div>`).join('')||'<div class="m">مفيش جوايز</div>'}</div>`:`<div class="err">${r.error}</div>`}}}
+else{box.innerHTML='<div class="card"><div class="m">ابحث بموبايل العميل أو اسمه أو رقم الأوردر:</div><div class="row"><input id="q" placeholder="01012345678 أو أحمد أو 1042"><button class="btn" id="s" style="flex:none;padding:11px 18px">بحث</button></div></div><div id="res"></div>';
+const go=async()=>{const r=await call({a:'history',q:$('#q').value});const R=$('#res');if(!r.ok){R.innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
+const ST={'مدفوع':'✅','قيد التنفيذ':'⏳','مسودة':'📝','ملغي':'❌','ملغي تلقائي':'♻️'};
+R.innerHTML=(r.phone?`<div class="card"><h3>${r.rank||''} · ${r.phone}</h3><div class="m">خبرة ${Math.round(r.total||0)} نقطة · رصيد عجلة الحظ ${money(r.credit)}</div>${(r.prizes||[]).map(p=>`<div class="m">🎁 ${esc(p.prize)} · ${esc(p.status)} · ${esc(p.code)}</div>`).join('')}</div>`:'')+
+(r.orders.length?r.orders.map(o=>`<div class="card"><b>#${o.id} · ${money(o.amount)}</b> <span class="m">${ST[o.status]||''} ${esc(o.status)}</span>${who(o)}<div class="m">${new Date(o.time).toLocaleDateString('ar-EG')} ${clock(o.time)}</div><div class="${o.details.includes('⚠')?'err':'m'}">${esc(o.details)}</div></div>`).join(''):'<div class="empty">مفيش أوردرات</div>')};
+$('#s').onclick=go;$('#q').onkeydown=e=>{if(e.key==='Enter')go()}}}
 catch(e){if(!quiet)box.innerHTML=`<div class="err">${esc(e.message)}</div>`}}
 function bindCards(el){el.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>confirmOrder(b));el.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>cancelOrder(b))}
-async function findOrder(){const id=$('#oid').value.replace(/\D/g,'');if(!id)return;const r=await call({a:'getorder',id});const f=$('#fres');
-f.innerHTML=r.ok?(['قيد التنفيذ','مسودة','ملغي تلقائي'].includes(r.order.status)?window.ocard(r.order):`<div class="err">الأوردر ده حالته: ${esc(r.order.status)}</div>`):`<div class="err">${esc(r.error)}</div>`;bindCards(f)}
+function notifyCard(r){const left=Math.max(0,r.spinCost-r.credit),t=`تم تأكيد أوردرك رقم #${r.id} بقيمة ${money(r.amount)} ✅\nمشترياتك: ${money(r.credit)}\n`+(left?`باقي ${money(left)} وتاخد لفة عجلة الحظ 🎡`:'ليك لفة على عجلة الحظ 🎡 افتح الموقع والفها!');
+return `<h3>✅ اتأكد #${r.id}</h3><div class="m">${r.phone} · رصيده ${money(r.credit)}</div><div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${wa(r.phone,t)}">ابعت إشعار واتساب</a></div>`}
+async function findOrder(){const v=$('#oid').value.replace(/\D/g,'');if(!v)return;const f=$('#fres');
+const byPhone=/^01[0125]\d{8}$/.test(v),r=byPhone?await call({a:'byphone',phone:v}):await call({a:'getorder',id:v});
+if(!r.ok){f.innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
+const list=byPhone?r.orders:[r.order],OK=['قيد التنفيذ','مسودة','ملغي تلقائي'];
+f.innerHTML=list.length?list.map(o=>OK.includes(o.status)?window.ocard(o):`<div class="card"><b>#${o.id} · ${money(o.amount)}</b> <span class="m">· ${esc(o.status)} · ${ago(o.time)}</span></div>`).join(''):'<div class="err">مفيش أوردرات للرقم ده</div>';bindCards(f)}
+async function addManual(){const phone=$('#mph').value.replace(/\D/g,''),amount=$('#mam').value,m=$('#mres');
+if(!/^01[0125]\d{8}$/.test(phone)||!(+amount>0)){m.innerHTML='<div class="err">اكتب رقم موبايل صح ومبلغ</div>';return}
+if(!confirm('تسجيل '+money(amount)+' للرقم '+phone+' ؟'))return;
+const r=await call({a:'manual',phone,amount});m.innerHTML=r.ok?`<div class="card">${notifyCard(r)}</div>`:`<div class="err">${esc(r.error)}</div>`}
 async function confirmOrder(b){const card=b.closest('.card'),amt=card.querySelector('input').value;b.disabled=true;
 try{const r=await call({a:'confirm',id:b.dataset.ok,amount:amt});if(!r.ok){alert(r.error);return draw()}
-const left=Math.max(0,r.spinCost-r.credit),t=`تم تأكيد أوردرك رقم #${r.id} بقيمة ${money(r.amount)} ✅\nمشترياتك: ${money(r.credit)}\n`+(left?`باقي ${money(left)} وتاخد لفة عجلة الحظ 🎡`:'ليك لفة على عجلة الحظ 🎡 افتح الموقع والفها!');
-card.innerHTML=`<h3>✅ اتأكد #${r.id}</h3><div class="m">${r.phone} · رصيده ${money(r.credit)}</div><div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${wa(r.phone,t)}">ابعت إشعار واتساب</a></div>`}catch(e){alert(e.message);b.disabled=false}}
+card.innerHTML=notifyCard(r)}catch(e){alert(e.message);b.disabled=false}}
 async function cancelOrder(b){if(!confirm('تأكيد إلغاء الأوردر؟'))return;b.disabled=true;const r=await call({a:'cancel',id:b.dataset.no});r.ok?draw():(alert(r.error),draw())}
 async function checkServer(){const el=$('#srv');if(!el)return;
 try{const r=await(await fetch(API)).json();const v=+r.version||0;
-el.innerHTML=v>=7?`✅ السيرفر محدّث (نسخة ${v})`:`<b>❌ السيرفر على نسخة قديمة${v?' ('+v+')':''}</b><br>الأوردرات والعروض والرتب مش هتشتغل صح لحد ما تحدّثه:<br>1) في Apps Script الصق Code.gs الجديد واحفظ.<br>2) نشر ← إدارة عمليات النشر ← ✏️ ← الإصدار: <b>إصدار جديد</b> ← نشر.<br>3) لو عملت "نشر جديد" بدل كده، الرابط اتغيّر، ابعته لي.`}
+el.innerHTML=v>=9?`✅ السيرفر محدّث (نسخة ${v})`:`<b>❌ السيرفر على نسخة قديمة${v?' ('+v+')':''}</b><br>الأوردرات والعروض والرتب مش هتشتغل صح لحد ما تحدّثه:<br>1) في Apps Script الصق Code.gs الجديد واحفظ.<br>2) نشر ← إدارة عمليات النشر ← ✏️ ← الإصدار: <b>إصدار جديد</b> ← نشر.<br>3) لو عملت "نشر جديد" بدل كده، الرابط اتغيّر، ابعته لي.`}
 catch(e){el.innerHTML='⚠️ مش قادر أوصل للسيرفر. اتأكد من رابط API في الملف، وإن الوصول "أي شخص".'}}
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.5)}catch(e){}}
 pw?call({a:'pending'}).then(r=>r.ok?start():login(r.error)).catch(e=>login(e.message)):login();
