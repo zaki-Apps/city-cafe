@@ -580,7 +580,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#snd'))return;if(e.ta
 /* موسم الكريسماس: بعد التاريخين دول التلج على الأصناف بيختفي والتلج النازل بيهدى، وبعد الثاني بيقف. غيّر التواريخ لو عايز */
 const XMAS_END=new Date('2027-01-08T00:00:00+02:00'),SNOW_END=new Date('2027-02-01T00:00:00+02:00'),POST=new Date()>=XMAS_END,NOSNOW=new Date()>=SNOW_END,SPD=POST?.6:1;
 if(POST){document.documentElement.classList.add('post');const g=document.querySelector('.greet');g&&(g.textContent='☕ أهلاً بيكم في سيتي كافيه')}
-const APPV='v39',INAPP=/FBAN|FBAV|Instagram|Line\/|Snapchat|MicroMessenger/i.test(navigator.userAgent);
+const APPV='v40',INAPP=/FBAN|FBAV|Instagram|Line\/|Snapchat|MicroMessenger/i.test(navigator.userAgent);
 const LITE=/[?&]lite=0/.test(location.search)?false:(/[?&]lite=1/.test(location.search)||(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2);;
 /* الوضع الخفيف للأجهزة الضعيفة فقط (?lite=1 يفرضه، ?lite=0 يلغيه) */
 if(LITE)document.documentElement.classList.add('lite');
@@ -604,9 +604,9 @@ return`<div class="prog">${amt?(API?(last.id&&p===last.ph?`<div>⏳ أوردرك
 function loy(){const p=phn(),w=wal(p),ok=w.s>=1000,last1=w.w[w.w.length-1];
 if(API&&!/^01[0125]\d{8}$/.test(p)){$('#loy').innerHTML=`<p>سجّل اسمك ورقم موبايلك عشان تشوف رصيدك</p><input id="lnm" placeholder="الاسم" value="${esc(cust.name)}" style="width:100%;padding:11px;border-radius:10px;border:1px solid #c3c8ce;margin-bottom:8px"><input id="lph" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(cust.phone)}" style="width:100%;padding:11px;border-radius:10px;border:1px solid #c3c8ce;margin-bottom:8px"><button type="button" class="main-btn" id="lgo">سجّل واعرض رصيدي</button>`;$('#lgo').onclick=()=>regProfile($('#lnm').value,$('#lph').value);return}
 
-$('#loy').innerHTML=prog(p,0)+(ok?'<button type="button" class="main-btn" id="spinb">لف العجلة</button>':'')+(last1?`<p>آخر نتيجة: <b>${last1.t}</b> (${last1.d})<br>${claim(p,last1)}</p>`:'');
+$('#loy').innerHTML=`<div class="m">👤 ${esc(w.name||'')} · ${p}</div>`+prog(p,0)+(ok?'<button type="button" class="main-btn" id="spinb">لف العجلة</button>':'')+(last1?`<p>آخر نتيجة: <b>${last1.t}</b> (${last1.d})<br>${claim(p,last1)}</p>`:'');
 const b=$('#spinb');b&&(b.onclick=()=>wheel(p))}
-function claimText(p,r){return 'كسبت في عجلة الحظ: '+r.t+(r.code?'\nالكود: '+r.code:'')+'\nالموبايل: '+p+(r.o&&r.o.length?'\nالأوردرات: '+r.o.map(x=>'#'+x.id+' ('+x.a+' جنيه)').join('، '):'')+'\nالتاريخ: '+r.d}
+function claimText(p,r){return 'كسبت في عجلة الحظ: '+r.t+(r.code?'\nالكود: '+r.code:'')+(wal(p).name?'\nالاسم: '+wal(p).name:'')+'\nالموبايل: '+p+(r.o&&r.o.length?'\nالأوردرات: '+r.o.map(x=>'#'+x.id+' ('+x.a+' جنيه)').join('، '):'')+'\nالتاريخ: '+r.d}
 function claim(p,r){if(!r.win)return'';return(r.claimed?'<small>✅ اتبعتت للكاشير، والتسليم بعد المراجعة</small>':`<button type="button" class="gbtn" data-cl="${r.code}">ابعت الجايزة على واتساب</button><br><small>تتبعت مرة واحدة بس، والكاشير بيراجع قبل التسليم.</small>`)}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-cl]');if(!b)return;const p=phn(),w=wal(p),r=w.w.find(x=>x.code===b.dataset.cl);if(!r||r.claimed)return;b.disabled=true;
 const url='https://wa.me/'+WA+'?text='+encodeURIComponent(claimText(p,r));
@@ -616,7 +616,7 @@ else{r.claimed=true;saveW(p,w);window.open(url,'_blank','noopener');loy();b.oute
 // [الاسم، النسبة %، النوع]: النسب مجموعها 100
 const PZ=[['بان كيك',9],['كريب هدية',8],['مشروبك المفضل',13],['حظ أوفر المرة الجاية',18,'lose'],['مولتن كيك',8.5],['بيتزا لارج من اختيارك',3],['كانز كبير مع دبدوب',3],['توست من اختيارك',10],['لف تاني مجانًا',5,'again'],['قسيمة 100 جنيه',9],['قسيمة 200 جنيه',1],['قسيمة 500 جنيه',.5],['وافل من اختيارك',6],['كريب حلو من اختيارك',6]];
 function wheel(p){if($('#wh')||wal(p).s<1000)return;const n=PZ.length,st=360/n,o=document.createElement('div');o.id='wh';let rot=0;
-o.innerHTML=`<div class="wb"><button type="button" class="x" aria-label="إغلاق">×</button><h3 class="dh">عجلة الحظ</h3><div class="pt">▼</div><canvas width="600" height="600"></canvas><p aria-live="polite"></p><button type="button" class="main-btn">لف العجلة</button></div>`;document.body.appendChild(o);
+o.innerHTML=`<div class="wb"><button type="button" class="x" aria-label="إغلاق">×</button><h3 class="dh">عجلة الحظ</h3><div class="m">👤 ${esc(wal(p).name||'')} · ${p}</div><div class="pt">▼</div><canvas width="600" height="600"></canvas><p aria-live="polite"></p><button type="button" class="main-btn">لف العجلة</button></div>`;document.body.appendChild(o);
 const c=o.querySelector('canvas'),x=c.getContext('2d');x.translate(300,300);x.direction='rtl';x.font='bold 21px sans-serif';x.textAlign='center';x.textBaseline='middle';
 const bg=i=>i===n-1?'#d9a520':['#14532d','#f5f6f7','#c8102e'][i%3],dark=i=>i===n-1||i%3===1;
 PZ.forEach(([t],i)=>{const a=(i*st-90)*Math.PI/180,b=a+st*Math.PI/180;x.fillStyle=bg(i);x.beginPath();x.moveTo(0,0);x.arc(0,0,296,a,b);x.fill();x.save();x.rotate((a+b)/2);x.fillStyle=dark(i)?'#14261a':'#fff';x.fillText(t,180,0,200);x.restore()});

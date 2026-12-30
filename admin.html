@@ -17,6 +17,7 @@ input{font:inherit;padding:10px;border:1px solid #c3c8ce;border-radius:10px;widt
 .btn.red{background:#b42318}.btn.wa{background:#128c4a}
 .err{color:#b42318;font-weight:700;margin:8px 0}.empty{text-align:center;color:#6b7280;padding:30px}
 .late{border-color:#b42318!important;box-shadow:0 0 0 2px rgba(180,35,24,.25)}
+.sech{margin:16px 4px 4px;font-size:16px}.pbar{height:10px;border-radius:9px;background:#d1d5db;overflow:hidden;margin:6px 0}.pbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#14532d,#3ddc84)}
 </style></head><body>
 <header><b>🧾 كاشير سيتي كافيه</b><span id="st" class="m" style="color:#cbd5e1"></span></header>
 <main id="app"><div class="card"><h3>جاري التحميل...</h3><div class="m">لو الصفحة وقفت هنا، افتح الرابط من المتصفح مباشرة (مش من ملف مرسل على واتساب).</div></div></main>
@@ -52,10 +53,18 @@ else{box.innerHTML='<div class="card"><div class="m">اكتب موبايل ال�
 const ST={'مدفوع':'✅','قيد التنفيذ':'⏳','مسودة':'📝','ملغي':'❌','ملغي تلقائي':'♻️'};
 const go=async()=>{const q=$('#q').value.trim(),R=$('#res');
 if(!q){const r=await call({a:'customers'});if(!r.ok){R.innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
-R.innerHTML=`<div class="card"><b>${r.count} عميل</b> <span class="m">· إجمالي مشترياتهم المؤكدة ${money(r.totalSpent)}</span></div>`+(r.customers.map(c=>`<div class="card cust" data-ph="${c.phone}" style="cursor:pointer"><b>${esc(c.name||'بدون اسم')}</b> <span class="m">· ${c.phone}</span><div>${c.rank} · مشتريات <b>${money(c.total)}</b></div><div class="m">${c.paid} أوردر مدفوع · ${c.spins} لفة عجلة · رصيد العجلة ${money(c.credit)}</div></div>`).join('')||'<div class="empty">لسه مفيش عملاء مسجلين</div>');
-R.querySelectorAll('.cust').forEach(el=>el.onclick=()=>{$('#q').value=el.dataset.ph;go()});return}
+const cs=r.customers,row=(c,i,extra)=>`<div class="card cust" data-ph="${c.phone}" style="cursor:pointer"><div><b>${i?i+'. ':''}${esc(c.name||'بدون اسم')}</b> <span class="m">· 📞 ${c.phone}</span></div>${extra}</div>`;
+const bar=(p,col)=>`<div class="pbar"><i style="width:${Math.max(3,Math.min(100,p))}%;${col?'background:'+col:''}"></i></div>`;
+const top=cs.slice(0,20).map((c,i)=>row(c,i+1,`<div>${c.rank} · <b>${Math.round(c.total)}</b> نقطة${c.paid?` · ${c.paid} أوردر`:''}</div>${c.next?bar(c.pct)+`<div class="m">باقي <b>${Math.ceil(c.toNext)}</b> نقطة على ${c.next} (${c.pct}%)</div>`:'<div class="m">🏆 أعلى رتبة</div>'}`)).join('');
+const near=cs.filter(c=>c.wheelReady||(c.credit>0&&c.toWheel<=300)).sort((p,q)=>(q.wheelReady-p.wheelReady)||(p.toWheel-q.toWheel)).slice(0,20).map(c=>row(c,0,c.wheelReady?`<div><b>🎉 جاهز يلف العجلة</b> · رصيده ${money(c.credit)}</div>`:`${bar(Math.round(c.credit/10),'#e0b45a')}<div class="m">🎡 باقي <b>${money(c.toWheel)}</b> على لفة العجلة (رصيده ${money(c.credit)})</div>`)).join('');
+R.innerHTML=`<div class="card"><b>${r.count} عميل</b> <span class="m">· مشتريات مؤكدة ${money(r.totalSpent)} · ${r.ordersRows} أوردر في الشيت</span><div class="row"><button class="btn" id="arch" style="background:#6b7280;font-size:13px">🧹 امسح الأوردرات الأقدم من 3 شهور (الإجماليات محفوظة)</button></div><div id="archres">${window.archMsg||''}</div></div>
+<h3 class="sech">🎡 قربوا من لفة العجلة</h3>${near||'<div class="empty">مفيش حد قرب دلوقتي</div>'}
+<h3 class="sech">🏆 أعلى 20 تقدّمًا في الرتب</h3>${top||'<div class="empty">لسه مفيش عملاء</div>'}
+<details class="card"><summary><b>كل العملاء (${r.count})</b></summary>${cs.map(c=>row(c,0,`<div class="m">${c.rank} · ${money(c.total)} · ${c.spins} لفة</div>`)).join('')}</details>`;
+R.querySelectorAll('.cust').forEach(el=>el.onclick=()=>{$('#q').value=el.dataset.ph;go()});
+$('#arch').onclick=async()=>{if(!confirm('هيتمسح كل أوردر أقدم من 90 يوم. إجمالي مشتريات العملاء ورتبهم محفوظة. متأكد؟'))return;const z=await call({a:'archive',days:90});window.archMsg=z.ok?`<div class="m">✅ اتمسح ${z.removed} أوردر (فضل ${z.kept}) و${z.prizesRemoved} جايزة قديمة. الإجماليات والرتب محفوظة.</div>`:`<div class="err">${esc(z.error)}</div>`;go()};return}
 const r=await call({a:'history',q});if(!r.ok){R.innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
-R.innerHTML=`<div class="row"><button class="btn" id="allc" style="flex:none;background:#4b5563">← كل العملاء</button></div>`+(r.phone?`<div class="card"><h3>${esc(r.name||'بدون اسم')} · ${r.rank||''}</h3><div class="m">📞 ${r.phone}</div><div>مشتريات مؤكدة <b>${money(r.total)}</b> · ${r.paidCount} أوردر مدفوع من ${r.ordersCount}</div><div class="m">🎡 ${r.spins} لفة عجلة · رصيد العجلة ${money(r.credit)}${r.last?' · آخر أوردر '+new Date(r.last).toLocaleDateString('ar-EG'):''}</div>${(r.prizes||[]).map(p=>`<div class="m">🎁 ${esc(p.prize)} · ${esc(p.status)} · ${esc(p.code)}</div>`).join('')}</div>`:'')+
+R.innerHTML=`<div class="row"><button class="btn" id="allc" style="flex:none;background:#4b5563">← كل العملاء</button></div>`+(r.phone?`<div class="card"><h3>${esc(r.name||'بدون اسم')} · ${r.rank||''}</h3><div class="m">📞 ${r.phone}</div><div>مشتريات مؤكدة <b>${money(r.total)}</b> · ${r.paidCount} أوردر مدفوع</div><div class="m">الأوردرات الأقدم من 3 شهور بتتمسح، والإجمالي والرتبة محفوظين.</div><div class="m">🎡 ${r.spins} لفة عجلة · رصيد العجلة ${money(r.credit)}${r.last?' · آخر أوردر '+new Date(r.last).toLocaleDateString('ar-EG'):''}</div>${(r.prizes||[]).map(p=>`<div class="m">🎁 ${esc(p.prize)} · ${esc(p.status)} · ${esc(p.code)}</div>`).join('')}</div>`:'')+
 (r.orders.length?r.orders.map(o=>`<div class="card"><b>#${o.id} · ${money(o.amount)}</b> <span class="m">${ST[o.status]||''} ${esc(o.status)}</span>${who(o)}<div class="m">${new Date(o.time).toLocaleDateString('ar-EG')} ${clock(o.time)}</div><div class="${o.details.includes('⚠')?'err':'m'}">${esc(o.details)}</div></div>`).join(''):'<div class="empty">مفيش أوردرات</div>');
 $('#allc').onclick=()=>{$('#q').value='';go()}};
 $('#s').onclick=go;$('#q').onkeydown=e=>{if(e.key==='Enter')go()};go()}}
@@ -78,7 +87,7 @@ card.innerHTML=notifyCard(r)}catch(e){alert(e.message);b.disabled=false}}
 async function cancelOrder(b){if(!confirm('تأكيد إلغاء الأوردر؟'))return;b.disabled=true;const r=await call({a:'cancel',id:b.dataset.no});r.ok?draw():(alert(r.error),draw())}
 async function checkServer(){const el=$('#srv');if(!el)return;
 try{const r=await(await fetch(API)).json();const v=+r.version||0;
-el.innerHTML=v>=11?`✅ السيرفر محدّث (نسخة ${v})`:`<b>❌ السيرفر على نسخة قديمة${v?' ('+v+')':''}</b><br>الأوردرات والعروض والرتب مش هتشتغل صح لحد ما تحدّثه:<br>1) في Apps Script الصق Code.gs الجديد واحفظ.<br>2) نشر ← إدارة عمليات النشر ← ✏️ ← الإصدار: <b>إصدار جديد</b> ← نشر.<br>3) لو عملت "نشر جديد" بدل كده، الرابط اتغيّر، ابعته لي.`}
+el.innerHTML=v>=12?`✅ السيرفر محدّث (نسخة ${v})`:`<b>❌ السيرفر على نسخة قديمة${v?' ('+v+')':''}</b><br>الأوردرات والعروض والرتب مش هتشتغل صح لحد ما تحدّثه:<br>1) في Apps Script الصق Code.gs الجديد واحفظ.<br>2) نشر ← إدارة عمليات النشر ← ✏️ ← الإصدار: <b>إصدار جديد</b> ← نشر.<br>3) لو عملت "نشر جديد" بدل كده، الرابط اتغيّر، ابعته لي.`}
 catch(e){el.innerHTML='⚠️ مش قادر أوصل للسيرفر. اتأكد من رابط API في الملف، وإن الوصول "أي شخص".'}}
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.5)}catch(e){}}
 pw?call({a:'pending'}).then(r=>r.ok?start():login(r.error)).catch(e=>login(e.message)):login();
