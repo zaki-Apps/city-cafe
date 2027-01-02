@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Reem+Kufi:wght@600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"></noscript>
 <style>
 :root{--ink:#06301a;--leaf:#0d5c2c;--mint:#eef2ea;--paper:#eceef0;--lime:#c9a45c;--line:#e4e5dc;--mut:#76806f;--r:18px;
@@ -362,6 +362,34 @@ main{background:linear-gradient(180deg,#2f343b,#1c1f24 75%)!important;box-shadow
 .xmas::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 62%,transparent 46%,rgba(3,8,20,.58) 100%),linear-gradient(transparent 72%,rgba(5,12,28,.4))}
 /* بعد الكريسماس: يتشال التلج من على الأصناف ويهدى المشهد */
 .post .it::before{display:none}.post .aurora,.post .shoot{display:none}
+/* ===== مشهد رأس السنة الليلي ===== */
+.xmas.ny{background:linear-gradient(#03050d,#0a1230 52%,#131c40 78%,#090c1a)!important}
+.xmas.ny .nysky{position:absolute;inset:0;z-index:0}.xmas.ny .nysky svg{display:block}
+.moonglow{position:absolute;right:12%;top:6%;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(190,210,255,.35),rgba(140,170,255,.12) 45%,transparent 70%);z-index:0;pointer-events:none}
+.nytext{position:absolute;top:34px;left:0;right:0;text-align:center;z-index:4;pointer-events:none}
+.wel{font-family:'Cairo',system-ui,sans-serif;font-weight:800;font-size:clamp(26px,8.8vw,48px);letter-spacing:.14em;color:#fff;text-shadow:0 0 5px #fff,0 0 14px #ff4fd8,0 0 28px #ff4fd8,0 0 50px #8a4dff;animation:neon 3.4s steps(1,end) infinite;direction:ltr}
+@keyframes neon{0%,91%,100%{opacity:1}92%{opacity:.5}93%{opacity:1}95%{opacity:.7}96%{opacity:1}}
+.sub2{margin-top:2px;font-weight:800;font-size:clamp(12px,3.6vw,16px);color:#ffe9a8;text-shadow:0 0 10px rgba(255,200,80,.9)}
+.ground{position:absolute;left:0;right:0;bottom:0;height:30%;z-index:1;background:linear-gradient(#10172e,#060912);overflow:hidden}
+.ground::before{content:"";position:absolute;left:50%;top:-8%;width:80%;height:70%;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(255,110,220,.40),rgba(255,200,90,.16) 45%,transparent 70%)}
+.ground::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,transparent 1px 9px)}
+.rip{position:absolute;width:46px;height:12px;margin-left:-23px;border:1px solid rgba(180,210,255,.55);border-radius:50%;opacity:0;animation:rip 2.4s ease-out infinite}
+@keyframes rip{0%{transform:scale(.2);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+.wheelbox{position:absolute;left:50%;bottom:30px;width:min(46vw,188px);aspect-ratio:1;transform:translateX(-50%) perspective(900px) rotateX(14deg);z-index:2}
+.wheelbox .wglow{position:absolute;inset:-20%;border-radius:50%;background:radial-gradient(circle,rgba(255,120,220,.5),rgba(120,90,255,.26) 46%,transparent 70%)}
+.wheelbox svg{position:absolute;inset:0;width:100%;height:100%}
+.wface{animation:wspin 42s linear infinite}@keyframes wspin{to{transform:rotate(360deg)}}
+.rimsvg{filter:drop-shadow(0 0 5px rgba(255,200,90,.9))}
+.bw0{animation:nblink 1.4s steps(1,end) infinite}.bw1{animation:nblink 1.4s steps(1,end) .7s infinite}
+.nw0{animation:nblink 3.2s steps(1,end) infinite}.nw1{animation:nblink 3.2s steps(1,end) 1.6s infinite}
+@keyframes nblink{50%{opacity:.25}}
+#rainb{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.flash{position:absolute;inset:0;z-index:6;background:#cfe0ff;opacity:0;pointer-events:none;animation:flash 13s steps(1,end) infinite}
+@keyframes flash{0%,100%{opacity:0}40%{opacity:.16}41%{opacity:0}42%{opacity:.1}43%{opacity:0}}
+.xmas.ny .garland{z-index:4}
+.it::before{display:none!important}
+.lite .nw0,.lite .nw1,.lite .bw0,.lite .bw1,.lite .rip,.lite .flash{animation:none}.lite .wface{animation-duration:90s}
+@media(prefers-reduced-motion:reduce){.wface,.wel,.rip,.flash,.bw0,.bw1,.nw0,.nw1{animation:none}.flash{display:none}}
 </style>
 </head>
 <body>
@@ -378,7 +406,14 @@ main{background:linear-gradient(180deg,#2f343b,#1c1f24 75%)!important;box-shadow
  <nav id="nav" aria-label="أقسام المنيو"></nav>
 </header>
 
-<section class="xmas" aria-label="أجواء رأس السنة"><div class="garland" id="garland" aria-hidden="true"></div><button type="button" id="snd" aria-label="تشغيل أو إيقاف الصوت">🔊</button><div class="aurora" aria-hidden="true"></div><div class="liteart" aria-hidden="true">🎄🎅🎁</div><div id="village" aria-hidden="true"></div><div class="shoot s1" aria-hidden="true"></div><div class="shoot s2" aria-hidden="true"></div><div class="greet">🎄 كل سنة وإنتم طيبين 🎄</div><canvas id="x3d" role="img" aria-label="شجرة كريسماس وبابا نويل وغزال بيجر عربة"></canvas></section>
+<section class="xmas ny" aria-label="Welcome 2027">
+<div class="garland" id="garland" aria-hidden="true"></div><button type="button" id="snd" aria-label="تشغيل أو إيقاف الصوت">🔊</button>
+<div class="nysky" id="nysky" aria-hidden="true"></div><div class="moonglow" aria-hidden="true"></div>
+<div class="nytext"><div class="wel" id="nywel">WELCOME 2027</div><div class="sub2" id="nysub">كل سنة وإنتم طيبين 🥂</div></div>
+<div class="ground" aria-hidden="true"><i class="rip" style="left:14%;top:44%"></i><i class="rip" style="left:70%;top:30%;animation-delay:.7s"></i><i class="rip" style="left:36%;top:72%;animation-delay:1.3s"></i><i class="rip" style="left:84%;top:66%;animation-delay:.3s"></i><i class="rip" style="left:55%;top:50%;animation-delay:1.8s"></i></div>
+<div class="wheelbox" id="nywheel" aria-hidden="true"></div>
+<canvas id="rainb" aria-hidden="true"></canvas><div class="flash" aria-hidden="true"></div>
+</section>
 <section class="hero">
  <svg class="tree" viewBox="0 0 160 230" aria-label="شجرة كريسماس" role="img"><polygon points="80,22 128,92 32,92" fill="#1f8a45"/><polygon points="80,58 140,134 20,134" fill="#177a38"/><polygon points="80,98 150,180 10,180" fill="#0f6a2c"/><rect x="70" y="180" width="20" height="22" fill="#6b4a2b"/><polygon class="star" points="80,2 84,14 97,14 87,22 91,35 80,27 69,35 73,22 63,14 76,14" fill="#ffd86b"/><circle class="lt" cx="80" cy="50" r="4.5" fill="#ffd86b"/><circle class="lt" cx="62" cy="88" r="4.5" fill="#fff"/><circle class="lt" cx="98" cy="92" r="4.5" fill="#e0524d"/><circle class="lt" cx="45" cy="128" r="4.5" fill="#ffd86b"/><circle class="lt" cx="80" cy="124" r="4.5" fill="#e0524d"/><circle class="lt" cx="116" cy="130" r="4.5" fill="#fff"/><circle class="lt" cx="30" cy="168" r="4.5" fill="#fff"/><circle class="lt" cx="64" cy="166" r="4.5" fill="#ffd86b"/><circle class="lt" cx="100" cy="168" r="4.5" fill="#e0524d"/><circle class="lt" cx="132" cy="170" r="4.5" fill="#ffd86b"/><rect x="22" y="200" width="26" height="24" rx="2" fill="#e0524d"/><rect x="33" y="200" width="4" height="24" fill="#ffd86b"/><rect x="112" y="206" width="24" height="18" rx="2" fill="#ffd86b"/><rect x="122" y="206" width="4" height="18" fill="#e0524d"/></svg>
  <div class="hero-in">
@@ -577,10 +612,9 @@ lose(){tone(330,.25,0,'sine',.12,220);tone(247,.3,.2,'sine',.1,165)},
 toggle(){mute=!mute;try{localStorage.setItem('cc_mute',mute?'1':'0')}catch(e){}!mute&&this.click();return mute},get muted(){return mute}}})();
 (function(){const b=document.getElementById('snd');if(!b)return;const up=()=>b.textContent=sfx.muted?'🔇':'🔊';up();b.onclick=e=>{e.stopPropagation();sfx.toggle();up()};
 document.addEventListener('click',e=>{if(e.target.closest('#snd'))return;if(e.target.closest('button,a,summary,.it,[data-a]'))sfx.click()},true)})();
-/* موسم الكريسماس: بعد التاريخين دول التلج على الأصناف بيختفي والتلج النازل بيهدى، وبعد الثاني بيقف. غيّر التواريخ لو عايز */
-const XMAS_END=new Date('2027-01-08T00:00:00+02:00'),SNOW_END=new Date('2027-02-01T00:00:00+02:00'),POST=new Date()>=XMAS_END,NOSNOW=new Date()>=SNOW_END,SPD=POST?.6:1;
-if(POST){document.documentElement.classList.add('post');const g=document.querySelector('.greet');g&&(g.textContent='☕ أهلاً بيكم في سيتي كافيه')}
-const APPV='v40',INAPP=/FBAN|FBAV|Instagram|Line\/|Snapchat|MicroMessenger/i.test(navigator.userAgent);
+/* مشهد رأس السنة: بعد 15 يناير الكلمة بتتحول لاسم الكافيه، وبعد 15 فبراير المطر على الصفحة بيقف. غيّر التواريخ لو عايز */
+const NY_END=new Date('2027-01-15T00:00:00+02:00'),RAIN_END=new Date('2027-02-15T00:00:00+02:00'),AFTER=new Date()>=NY_END,NORAIN=new Date()>=RAIN_END;
+const APPV='v41',INAPP=/FBAN|FBAV|Instagram|Line\/|Snapchat|MicroMessenger/i.test(navigator.userAgent);
 const LITE=/[?&]lite=0/.test(location.search)?false:(/[?&]lite=1/.test(location.search)||(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2);;
 /* الوضع الخفيف للأجهزة الضعيفة فقط (?lite=1 يفرضه، ?lite=0 يلغيه) */
 if(LITE)document.documentElement.classList.add('lite');
@@ -632,64 +666,42 @@ if(wal(p).s>=1000){go.disabled=false;go.textContent='لف تاني'}else go.remo
 renderNav();renderMenu();ui();loy();
 if(API){const p0=phn();p0&&refresh(p0).then(()=>{wal(p0).s>=1000&&toast('ليك لفة على عجلة الحظ 🎡')});document.addEventListener('visibilitychange',()=>{!document.hidden&&phn()&&refresh(phn())})}
 
-/* ثلج كثيف */
+/* ===== مشهد رأس السنة: ليل ومطر غزير وعجلة الحظ ===== */
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-(function(){if(still||NOSNOW)return;const c=document.createElement('canvas');c.id='fx';c.setAttribute('aria-hidden','true');document.body.appendChild(c);const x=c.getContext('2d');let W,H;const fit=()=>{W=c.width=innerWidth;H=c.height=innerHeight};fit();addEventListener('resize',fit);
-const sp=document.createElement('canvas');sp.width=sp.height=32;const q=sp.getContext('2d'),gr=q.createRadialGradient(16,16,0,16,16,16);
-gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.45,'rgba(245,250,255,.95)');gr.addColorStop(.7,'rgba(150,180,210,.45)');gr.addColorStop(1,'rgba(150,180,210,0)');q.fillStyle=gr;q.fillRect(0,0,32,32);
-const F=Array.from({length:Math.round((LITE?50:(innerWidth<700?100:260))*(POST?.5:1))},()=>{const z=Math.random()**2;return{x:Math.random()*W,y:Math.random()*H,z,r:2.5+z*11,p:Math.random()*7}});
-(function d(t){requestAnimationFrame(d);if(document.hidden||t-(d.l||0)<32)return;d.l=t;x.clearRect(0,0,W,H);const wind=Math.sin(t/4000)*.6;for(const f of F){f.y+=(.35+f.z*1.8)*2*SPD;f.x+=(wind*(.3+f.z)+Math.sin(t/800+f.p)*.35)*2*SPD;if(f.y>H){f.y=-12;f.x=Math.random()*W}f.x=(f.x+W)%W;x.globalAlpha=f.z>.75?.6:.95;x.drawImage(sp,f.x-f.r/2,f.y-f.r/2,f.r,f.r)}})(0)})();
+(function(){
+const EM=[['بان كيك','🥞'],['كريب حلو','🍓'],['كريب','🌯'],['مشروبك','🥤'],['حظ أوفر','🍀'],['مولتن','🍫'],['بيتزا','🍕'],['دبدوب','🧸'],['توست','🍞'],['لف تاني','🔁'],['100','💵'],['200','💰'],['500','💎'],['وافل','🧇']];
+const emo=n=>{for(const [k,v] of EM)if(String(n).includes(k))return v;return '🎁'};
+function wheel(){const box=document.getElementById('nywheel');if(!box||typeof PZ==='undefined')return;const n=PZ.length,st=360/n,C=100;
+const col=i=>i===n-1?'#e0a914':['#0f7a43','#f1f5f9','#d81e3a'][i%3];let seg='',em='';
+for(let i=0;i<n;i++){const a0=(i*st-90)*Math.PI/180,a1=((i+1)*st-90)*Math.PI/180,x0=C+88*Math.cos(a0),y0=C+88*Math.sin(a0),x1=C+88*Math.cos(a1),y1=C+88*Math.sin(a1),am=(i+.5)*st-90,ex=C+62*Math.cos(am*Math.PI/180),ey=C+62*Math.sin(am*Math.PI/180);
+seg+=`<path d="M${C} ${C}L${x0.toFixed(1)} ${y0.toFixed(1)}A88 88 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${col(i)}" stroke="rgba(0,0,0,.25)" stroke-width=".6"/>`;
+em+=`<text x="${ex.toFixed(1)}" y="${ey.toFixed(1)}" font-size="14" text-anchor="middle" dominant-baseline="central" transform="rotate(${(am+90).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)})">${emo(PZ[i][0])}</text>`}
+let b0='',b1='';for(let i=0;i<24;i++){const a=i/24*Math.PI*2,c=`<circle cx="${(C+93*Math.sin(a)).toFixed(1)}" cy="${(C-93*Math.cos(a)).toFixed(1)}" r="2.7" fill="${['#fff1b8','#ff8fe0','#8fd8ff'][i%3]}"/>`;i%2?b1+=c:b0+=c}
+box.innerHTML=`<div class="wglow"></div><svg class="wface" viewBox="0 0 200 200">${seg}${em}</svg><svg class="rimsvg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="93" fill="none" stroke="#e8b84a" stroke-width="8"/><circle cx="100" cy="100" r="89" fill="none" stroke="#fff3c4" stroke-width="1.2" opacity=".8"/><g class="bw0">${b0}</g><g class="bw1">${b1}</g><circle cx="100" cy="100" r="13" fill="#e8b84a" stroke="#fff3c4" stroke-width="2"/><circle cx="100" cy="100" r="5" fill="#7a5410"/><path d="M100 14L90 -4L110 -4Z" transform="translate(0 6)" fill="#ff2f4d" stroke="#fff" stroke-width="1.6"/></svg>`}
+function sky(){const box=document.getElementById('nysky');if(!box)return;const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;const k=H/320,gy=H*.7;let seed=11;const r=()=>{seed=seed*16807%2147483647;return(seed-1)/2147483646};
+const layer=(lo,hi,fill,lit,anim)=>{let o='',w0='',w1='',x=-10;while(x<W){const bw=(26+r()*34)*k,bh=(lo+r()*(hi-lo))*k;o+=`<rect x="${x.toFixed(1)}" y="${(gy-bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bh+2).toFixed(1)}" fill="${fill}"/>`;
+if(lit)for(let wy=gy-bh+8*k;wy<gy-8*k;wy+=11*k)for(let wx=x+5*k;wx<x+bw-7*k;wx+=9*k)if(r()<lit){const c=['#ffd27a','#8fd8ff','#ff9be0','#ffe9a8'][Math.floor(r()*4)],q=`<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="${(4*k).toFixed(1)}" height="${(5*k).toFixed(1)}" fill="${c}"/>`;if(r()<.5)w0+=q;else w1+=q}
+x+=bw+(2+r()*5)*k}
+return o+(anim?`<g class="nw0">${w0}</g><g class="nw1">${w1}</g>`:`<g opacity=".8">${w0}${w1}</g>`)};
+const fog=(y,h)=>`<rect x="0" y="${y}" width="${W}" height="${h}" fill="url(#nfog)"/>`;
+box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="nfog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f93d6" stop-opacity="0"/><stop offset="1" stop-color="#6f93d6" stop-opacity=".3"/></linearGradient></defs>${layer(40,95,'#16224a',0,0)}${fog(gy-110*k,110*k)}${layer(60,130,'#0f1a3d',.1,0)}${fog(gy-70*k,70*k)}${layer(80,175,'#091129',.2,1)}</svg>`}
+function rainBanner(){const cv=document.getElementById('rainb');if(!cv)return;const cx=cv.getContext('2d');let W=0,H=0,D=[],SP=[];
+const fit=()=>{const q=cv.getBoundingClientRect();W=cv.width=Math.round(q.width);H=cv.height=Math.round(q.height);const n=Math.round(W/390*(LITE?90:240));D=Array.from({length:n},()=>({x:Math.random()*(W+80)-40,y:Math.random()*H,z:Math.random()}))};fit();addEventListener('resize',fit);
+const COL=['rgba(150,180,225,.30)','rgba(185,210,245,.45)','rgba(225,238,255,.65)'],LW=[.8,1.1,1.5];
+const frame=()=>{cx.clearRect(0,0,W,H);for(let c=0;c<3;c++){cx.beginPath();cx.strokeStyle=COL[c];cx.lineWidth=LW[c];for(const d of D){const kk=d.z<.4?0:d.z<.75?1:2;if(kk!==c)continue;const len=9+d.z*17,sp=11+d.z*22;d.y+=sp;d.x-=sp*.18;if(d.y>H+20){d.y=-24;d.x=Math.random()*(W+80)-10}cx.moveTo(d.x,d.y);cx.lineTo(d.x+len*.18,d.y-len)}cx.stroke()}
+const gy=H*.7;for(let i=0;i<(LITE?1:3);i++)SP.push({x:Math.random()*W,y:gy+4+Math.random()*(H-gy-8),a:0});cx.beginPath();cx.strokeStyle='rgba(200,225,255,.5)';cx.lineWidth=.9;
+for(let i=SP.length-1;i>=0;i--){const p=SP[i];p.a++;if(p.a>12){SP.splice(i,1);continue}cx.moveTo(p.x+p.a*1.8,p.y);cx.ellipse(p.x,p.y,p.a*1.8,p.a*.5,0,0,6.283)}cx.stroke()};
+if(still){frame();return}
+let last=0,on=true;new IntersectionObserver(e=>on=e[0].isIntersecting).observe(cv);
+(function loop(t){requestAnimationFrame(loop);if(!on||document.hidden||t-last<(LITE?50:33))return;last=t;frame()})(0)}
+function rainPage(){if(still||NORAIN)return;const c=document.createElement('canvas');c.id='fx';c.setAttribute('aria-hidden','true');document.body.appendChild(c);const x=c.getContext('2d');let W,H;const fit=()=>{W=c.width=innerWidth;H=c.height=innerHeight};fit();addEventListener('resize',fit);
+const D=Array.from({length:LITE?25:60},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,z:.3+Math.random()*.7}));let last=0;
+(function d(t){requestAnimationFrame(d);if(document.hidden||t-last<(LITE?60:36))return;last=t;x.clearRect(0,0,W,H);x.beginPath();x.strokeStyle='rgba(170,195,230,.16)';x.lineWidth=1;for(const f of D){const sp=14+f.z*20,len=10+f.z*14;f.y+=sp;f.x-=sp*.16;if(f.y>H){f.y=-20;f.x=Math.random()*(W+60)}x.moveTo(f.x,f.y);x.lineTo(f.x+len*.16,f.y-len)}x.stroke()})(0)}
+function season(){const w=document.getElementById('nywel'),sb=document.getElementById('nysub');if(AFTER&&w){w.textContent='CITY CAFÉ';sb&&(sb.textContent='أهلاً بيكم في سيتي كافيه ☕')}}
+setTimeout(()=>{wheel();sky();rainBanner();rainPage();season()},0);
+let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(sky,150)});
+})();
 
-/* شجرة وبابا نويل 3D */
-function boot3d(){const cv=$('#x3d'),T=window.THREE;if(!T){cv&&cv.remove();return}
-let R;try{R=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:innerWidth>700})}catch(e){cv.remove();return}
-const old=$('.hero .tree');old&&old.remove();R.setPixelRatio(Math.min(devicePixelRatio,1.5));
-const S=new T.Scene(),C=new T.PerspectiveCamera(32,1,.1,100);C.position.set(0,2.6,11.5);C.lookAt(0,2.7,0);
-S.add(new T.HemisphereLight(0xffffff,0x224433,.8));const L=new T.DirectionalLight(0xfff0d0,.7);L.position.set(3,6,5);S.add(L);
-const add=(p,g,col,x,y,z,glow)=>{const m=new T.Mesh(g,new T.MeshStandardMaterial({color:col,roughness:.6,emissive:glow?col:0}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m};
-R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;L.castShadow=true;L.shadow.mapSize.set(512,512);L.shadow.bias=-.001;const rim=new T.DirectionalLight(0x9cc8ff,.5);rim.position.set(-4,3,-3);S.add(rim);
-const ball=r=>new T.SphereGeometry(r,20,16),cone=(r,h)=>new T.ConeGeometry(r,h,28),cyl=(a,b,h)=>new T.CylinderGeometry(a,b,h,20);
-const tree=new T.Group(),lights=[];tree.position.x=-1.15;S.add(tree);
-add(tree,cyl(.22,.27,.6),0x6b4a2b,0,.3,0);
-add(tree,cone(.9,3),0x0b3d1f,0,2,0);
-const N=innerWidth<700?1300:2600,nd=new T.InstancedMesh(new T.ConeGeometry(.045,.36,4),new T.MeshStandardMaterial({roughness:.85}),N),o=new T.Object3D(),col=new T.Color();
-for(let i=0;i<N;i++){const h=Math.random()**1.25,a=Math.random()*6.283,tier=1-((h*7)%1),r=(1-h)*1.35*(.72+tier*.33)+.08,q=r*(.6+Math.random()*.4);
-o.position.set(Math.cos(a)*q,.65+h*3.1-tier*.08,Math.sin(a)*q);o.lookAt(Math.cos(a)*9,o.position.y-3,Math.sin(a)*9);o.rotateX(Math.PI/2);o.updateMatrix();nd.setMatrixAt(i,o.matrix);
-nd.setColorAt(i,Math.random()<.09&&q>r*.85?col.set(0xeef6ff):col.setHSL(.37+Math.random()*.04,.6,.12+Math.random()*.14))}
-nd.castShadow=nd.receiveShadow=true;tree.add(nd);
-for(let i=0;i<60;i++){const h=i/64,a=i*2.4,r=(1-h)*1.3+.08,big=i%3===0,m=add(tree,ball(big?.11:.045),[0xffc34d,0xc8102e,0xd9a520,0x2f6fd0][i%4],Math.cos(a)*r,.75+h*3,Math.sin(a)*r,!big);
-if(big){m.material.metalness=.6;m.material.roughness=.2}else lights.push(m)}
-const star=add(tree,new T.OctahedronGeometry(.3),0xffd86b,0,3.95,0,true);
-const s=new T.Group();s.position.set(1.15,0,.5);S.add(s);const red=0xc8102e,skin=0xf2c29b,w=0xffffff,k=0x222222;
-[-.28,.28].forEach(x=>{add(s,cyl(.18,.18,.45),red,x,.35,0);add(s,ball(.22),k,x,.14,.1).scale.set(1,.65,1.4)});
-add(s,ball(.68),red,0,1.1,0).scale.y=1.05;add(s,new T.TorusGeometry(.66,.09,10,32),k,0,.97,0).rotation.x=Math.PI/2;add(s,new T.BoxGeometry(.24,.2,.08),0xffd86b,0,.97,.72);
-add(s,ball(.42),skin,0,1.98,0);add(s,ball(.33),w,0,1.77,.24).scale.set(1.1,1,.7);
-[-.14,.14].forEach(x=>{add(s,ball(.05),k,x,2.07,.39);add(s,ball(.1),w,x,1.9,.44).scale.set(1.4,.7,1)});add(s,ball(.08),0xe58a7a,0,1.98,.45);
-add(s,new T.TorusGeometry(.36,.1,10,28),w,0,2.27,0).rotation.x=Math.PI/2;add(s,cone(.36,.75),red,.08,2.65,0).rotation.z=-.25;add(s,ball(.12),w,.18,3.02,0);
-const arm=(side)=>{const a=new T.Group();a.position.set(side*.55,1.45,0);s.add(a);add(a,cyl(.14,.17,.7),red,side*.22,-.25,0).rotation.z=side*.75;add(a,ball(.16),k,side*.47,-.52,0);return a};
-arm(-1);const wave=arm(1);
-const puff=(n,f)=>{for(let i=0;i<n;i++){const[x,y,z,r]=f(i/n);add(s,new T.IcosahedronGeometry(r,1),w,x,y,z)}};
-puff(70,()=>{const u=Math.random()*2-1,v=Math.random();return[u*.3*(1-v*.6),1.86-v*.45,.32+Math.random()*.14+v*.22,.075]});
-puff(34,t=>[Math.cos(t*6.283)*.37,2.28+Math.random()*.03,Math.sin(t*6.283)*.37,.085]);
-puff(44,t=>[Math.cos(t*6.283)*.5,.62,Math.sin(t*6.283)*.5,.11]);
-const gp=new T.Mesh(new T.PlaneGeometry(40,14),new T.ShadowMaterial({opacity:.3}));gp.rotation.x=-Math.PI/2;gp.position.y=.01;gp.receiveShadow=true;S.add(gp);L.shadow.camera.left=-7;L.shadow.camera.right=7;L.shadow.camera.top=8;L.shadow.camera.bottom=-6;
-
-const deer=()=>{const g=new T.Group(),br=0x8b5a2b,legs=[];add(g,ball(.5),br,0,0,0).scale.set(1.5,.8,.8);add(g,cyl(.13,.2,.6),br,.7,.35,0).rotation.z=-.5;add(g,ball(.2),br,.98,.68,0).scale.set(1.35,1,1);
-const nose=add(g,ball(.09),0xff2a2a,1.28,.66,0,true);add(g,ball(.1),0xffffff,-.74,.18,0);
-[-1,1].forEach(z=>{add(g,cyl(.02,.035,.55),0x5b3a1a,.9,1.05,z*.1).rotation.x=z*.35;add(g,cyl(.015,.02,.3),0x5b3a1a,.95,1.25,z*.2).rotation.x=z*.9});
-[[.4,.2],[.4,-.2],[-.4,.2],[-.4,-.2]].forEach(([x,z],i)=>{const lg=new T.Group();lg.position.set(x,-.25,z);add(lg,cyl(.05,.04,.6),0x5b3a1a,0,-.3,0);g.add(lg);legs.push(lg)});
-g.userData={legs,nose};return g};
-const F=new T.Group(),sled=new T.Group(),sb=[];F.add(sled);F.scale.setScalar(.45);F.position.z=-1.2;S.add(F);
-add(sled,new T.BoxGeometry(1.6,.35,.75),0xc8102e,0,.38,0);add(sled,new T.BoxGeometry(.14,.7,.75),0xc8102e,-.75,.7,0);add(sled,cyl(.22,.22,.75),0xc8102e,.8,.55,0).rotation.x=Math.PI/2;
-[-.32,.32].forEach(z=>{add(sled,new T.BoxGeometry(2,.07,.07),0xd9a520,0,.05,z);add(sled,new T.BoxGeometry(.07,.3,.07),0xd9a520,-.5,.2,z);add(sled,new T.BoxGeometry(.07,.3,.07),0xd9a520,.5,.2,z)});
-add(sled,ball(.42),0x8b5a2b,-.2,.85,0);[0xffd86b,0x7fc8ff,0xe0524d].forEach((c,i)=>add(sled,new T.BoxGeometry(.28,.28,.28),c,.3+i*.0,.7+i*.22,(i-1)*.3));
-for(let i=0;i<14;i++){sb.push(add(sled,ball(.06),[0xffd86b,0xe0524d,0x7fc8ff,0x6fe08a][i%4],-.78+i*.12,.58,.39,true));sb.push(add(sled,ball(.06),[0xffd86b,0xe0524d,0x7fc8ff,0x6fe08a][(i+2)%4],-.78+i*.12,.58,-.39,true))}
-const D=[2.3,3.9].map(x=>{const d=deer();d.position.set(x,.75,0);d.scale.setScalar(.95);F.add(d);return d});
-add(F,new T.BoxGeometry(2.4,.025,.025),0xd9a520,1.5,.9,.1);add(F,new T.BoxGeometry(1.6,.025,.025),0xd9a520,3.1,.9,.1);
-let vis=5;const fit=()=>{const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.position.z=Math.max(3.95/.2867,3.4/(.2867*C.aspect));vis=C.position.z*.2867*C.aspect;C.updateProjectionMatrix();R.render(S,C)};fit();addEventListener('resize',fit);
-if(still)return;let on=true;new IntersectionObserver(e=>on=e[0].isIntersecting).observe(cv);
-(function d(t){if(on&&!document.hidden&&t-(d.l||0)>=32){d.l=t;tree.rotation.y=t/4000;star.rotation.y=t/600;s.rotation.y=Math.sin(t/1400)*.35;wave.rotation.z=1.5+Math.sin(t/220)*.35;lights.forEach((l,i)=>l.material.emissiveIntensity=.5+.5*Math.sin(t/300+i));F.position.x=((t/1000*1.5)%((vis+4)*2))-vis-2;F.position.y=5.2+Math.sin(t/450)*.22;F.rotation.z=Math.cos(t/450)*.04;sb.forEach((b,i)=>b.material.emissiveIntensity=Math.sin(t/170+i*1.7)>0?1.3:.08);D.forEach((d,k)=>{d.userData.legs.forEach((l,i)=>l.rotation.z=Math.sin(t/110+i*1.6+k)*.7);d.userData.nose.material.emissiveIntensity=.6+.6*Math.sin(t/200)});R.render(S,C)}requestAnimationFrame(d)})(0)}
-addEventListener('load',()=>setTimeout(()=>{if(LITE){const c=$('#x3d');c&&c.remove();return}const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';sc.onload=boot3d;sc.onerror=()=>{const c=$('#x3d');c&&c.remove()};document.head.appendChild(sc)},300));
 /* الشريط يصغر مع النزول: يفضل الأقسام بس */
 (function(){const h=document.querySelector('header.top'),g=document.getElementById('grp');const fit=()=>{const off=g.offsetTop;h.style.top=`calc(env(safe-area-inset-top, 0px) - ${off}px)`;document.documentElement.style.scrollPaddingTop=(h.offsetHeight-off+14)+'px'};fit();addEventListener('resize',fit);addEventListener('load',fit);document.fonts&&document.fonts.ready.then(fit)})();
 /* نوافذ منبثقة بدل الأقسام الطويلة */
@@ -703,49 +715,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#spinb,#b-rate .lnk')
 (function(){const g=document.getElementById('garland');if(!g)return;const C=['#ffd86b','#ff4d4d','#6fe08a','#7fc8ff','#ff9be0'];let h='';const N=40;
 for(let i=0;i<N;i++){const k=(i*4/N)%1,y=6+16*Math.sin(Math.PI*k);h+=`<i style="left:${(i/(N-1)*100).toFixed(2)}%;top:${y.toFixed(1)}px;color:${C[i%5]};animation-delay:${(i*.23%1.6).toFixed(2)}s"></i>`}
 g.innerHTML='<b></b>'+h})();
-/* قرية ليلية حية */
-(function(){const box=document.getElementById('village');if(!box)return;
-function rnd(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const BL=['#ffd86b','#ff5a5a','#6fe08a','#7fc8ff','#ff9be0'];
-function house(r,x,b,s,body,roof,far){let o='';const w=(78+r()*22)*s,bh=(46+r()*14)*s,rh=(30+r()*10)*s,L=[x-6*s,b-bh],A=[x+w/2,b-bh-rh],R=[x+w+6*s,b-bh];
-if(!far)o+=`<ellipse cx="${x+w/2}" cy="${b+1.5*s}" rx="${w*.68}" ry="${4.5*s}" fill="rgba(6,16,34,.4)"/>`;o+=`<rect x="${x}" y="${b-bh}" width="${w}" height="${bh}" fill="${body}"/>`;
-o+=`<polygon points="${L} ${A} ${R}" fill="${roof}"/>`;
-const P1=[A[0]+(L[0]-A[0])*.6,A[1]+(L[1]-A[1])*.6],P2=[A[0]+(R[0]-A[0])*.6,A[1]+(R[1]-A[1])*.6];
-o+=`<polygon points="${A} ${P1} ${A[0]-w*.12},${P1[1]+4*s} ${A[0]+w*.1},${P1[1]+2*s} ${P2}" fill="#f4f8fc"/><rect x="${L[0]}" y="${b-bh-2*s}" width="${w+12*s}" height="${5*s}" rx="${2*s}" fill="#f4f8fc"/>`;
-const cx=x+w*(.62+r()*.2);o+=`<rect x="${cx}" y="${A[1]+rh*.12}" width="${9*s}" height="${20*s}" fill="#6b3f33"/><rect x="${cx-1.5*s}" y="${A[1]+rh*.12-2*s}" width="${12*s}" height="${4*s}" rx="${2*s}" fill="#f4f8fc"/>`;
-for(let i=0;i<(far?0:2);i++)o+=`<circle class="sm" cx="${cx+4.5*s}" cy="${A[1]+rh*.1}" r="${4*s}" fill="#dfe8f2" style="animation-delay:${i*1.1}s"/>`;
-const win=(wx)=>(far?'':`<circle cx="${wx+7.5*s}" cy="${b-bh+18*s}" r="${19*s}" fill="url(#bloom)"/>`)+`<rect class="wn" x="${wx}" y="${b-bh+10*s}" width="${15*s}" height="${17*s}" fill="#ffcf6b" style="animation-delay:${(r()*3).toFixed(1)}s"/><path d="M${wx+7.5*s} ${b-bh+10*s}v${17*s}M${wx} ${b-bh+18*s}h${15*s}" stroke="#7a4a2a" stroke-width="${1.2*s}"/>`;
-o+=win(x+w*.12)+win(x+w*.7);
-const dx=x+w*.42;o+=`<rect x="${dx}" y="${b-26*s}" width="${15*s}" height="${26*s}" rx="${2*s}" fill="#5b3a1a"/><circle cx="${dx+7.5*s}" cy="${b-17*s}" r="${5*s}" fill="none" stroke="#1f7a3a" stroke-width="${2.4*s}"/><circle cx="${dx+7.5*s}" cy="${b-22*s}" r="${1.6*s}" fill="#e0243a"/>`;
-if(!far){const n=Math.round((w+12*s)/(9*s));for(let i=0;i<=n;i++)o+=`<circle class="bl b${i%3}" cx="${L[0]+i*(w+12*s)/n}" cy="${b-bh+4*s}" r="${2.1*s}" fill="${BL[i%5]}"/>`;
-for(let i=1;i<7;i++){const t=i/7;o+=`<circle class="bl b${(i+1)%3}" cx="${L[0]+(A[0]-L[0])*t}" cy="${L[1]+(A[1]-L[1])*t}" r="${1.9*s}" fill="${BL[(i+2)%5]}"/><circle class="bl b${i%3}" cx="${R[0]+(A[0]-R[0])*t}" cy="${R[1]+(A[1]-R[1])*t}" r="${1.9*s}" fill="${BL[(i+4)%5]}"/>`}}
-return[o,w]}
-function pine(r,x,b,s,lights){let o=`<rect x="${x-3*s}" y="${b-8*s}" width="${6*s}" height="${8*s}" fill="#4a2f1b"/>`;
-for(let i=0;i<3;i++){const y=b-8*s-i*24*s,w=(30-i*7)*s;o+=`<polygon points="${x},${y-34*s} ${x-w},${y} ${x+w},${y}" fill="#0f5a34"/><polygon points="${x},${y-34*s} ${x-w*.45},${y-17*s} ${x+w*.45},${y-17*s}" fill="#f4f8fc" opacity=".9"/>`;
-if(lights)for(let j=0;j<4;j++)o+=`<circle class="bl b${(i+j)%3}" cx="${x+(j-1.5)*w*.42}" cy="${y-4*s-(j%2)*7*s}" r="${2.2*s}" fill="${BL[(i*2+j)%5]}"/>`}
-return o+`<polygon points="${x},${b-86*s} ${x+4*s},${b-80*s} ${x+9*s},${b-80*s} ${x+5*s},${b-76*s} ${x+7*s},${b-70*s} ${x},${b-74*s} ${x-7*s},${b-70*s} ${x-5*s},${b-76*s} ${x-9*s},${b-80*s} ${x-4*s},${b-80*s}" fill="#ffd86b" class="bl b1"/>`}
-function lamp(x,b,s){return`<rect x="${x-1.5*s}" y="${b-62*s}" width="${3*s}" height="${62*s}" fill="#22303f"/><circle class="gl" cx="${x}" cy="${b-64*s}" r="${26*s}" fill="#ffd86b" opacity=".16"/><circle cx="${x}" cy="${b-64*s}" r="${5*s}" fill="#fff0b3"/><path d="M${x-8*s} ${b-58*s}q${8*s} ${-8*s} ${16*s} 0" stroke="#22303f" stroke-width="${2*s}" fill="none"/>`}
-function snowman(x,b,s){return`<circle cx="${x}" cy="${b-14*s}" r="${14*s}" fill="#fff" stroke="#b8cbe0"/><circle cx="${x}" cy="${b-36*s}" r="${10.5*s}" fill="#fff" stroke="#b8cbe0"/><circle cx="${x}" cy="${b-53*s}" r="${8*s}" fill="#fff" stroke="#b8cbe0"/><rect x="${x-8*s}" y="${b-66*s}" width="${16*s}" height="${8*s}" fill="#1b1f23"/><rect x="${x-11*s}" y="${b-59*s}" width="${22*s}" height="${2.5*s}" fill="#1b1f23"/><polygon points="${x},${b-53*s} ${x+11*s},${b-51*s} ${x},${b-49*s}" fill="#ff8a1f"/><circle cx="${x-3*s}" cy="${b-55*s}" r="${1.2*s}" fill="#111"/><circle cx="${x+3*s}" cy="${b-55*s}" r="${1.2*s}" fill="#111"/><rect x="${x-9*s}" y="${b-46*s}" width="${18*s}" height="${4*s}" rx="${2*s}" fill="#d8142b"/><path d="M${x-12*s} ${b-36*s}l${-14*s} ${-10*s}M${x+12*s} ${b-36*s}l${14*s} ${-10*s}" stroke="#6b4a2b" stroke-width="${2*s}"/>`}
-function gifts(x,b,s){const c=['#d8142b','#1f7a3a','#2a6fd0'];return[[0,26],[26,20],[10,18]].map(([dx,sz],i)=>{const y=i===2?b-26*s-sz*s:b-sz*s,X=x+dx*s;return`<rect x="${X}" y="${y}" width="${sz*s}" height="${sz*s}" fill="${c[i]}"/><rect x="${X+sz*s/2-2*s}" y="${y}" width="${4*s}" height="${sz*s}" fill="#ffd86b"/><rect x="${X}" y="${y+sz*s/2-2*s}" width="${sz*s}" height="${4*s}" fill="#ffd86b"/><circle cx="${X+sz*s/2}" cy="${y-2*s}" r="${4*s}" fill="none" stroke="#ffd86b" stroke-width="${2*s}"/>`}).join('')}
-function draw(){const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;const k=H/320,gy=H*.74,r=rnd(7);let o='';
-o+=`<circle cx="${W*.8}" cy="${H*.2}" r="${48*k}" fill="#fff6c8" opacity=".1"/><circle cx="${W*.8}" cy="${H*.2}" r="${34*k}" fill="#fff6c8" opacity=".14"/><circle cx="${W*.8}" cy="${H*.2}" r="${22*k}" fill="#fff3b0"/><circle cx="${W*.8-6*k}" cy="${H*.2-4*k}" r="${4*k}" fill="#e9dd9a"/><circle cx="${W*.8+7*k}" cy="${H*.2+6*k}" r="${3*k}" fill="#e9dd9a"/>`;
-for(let i=0;i<55;i++)o+=`<circle class="st" cx="${r()*W}" cy="${r()*H*.58}" r="${(.6+r()*1.3)*k}" fill="#fff" style="animation-delay:${(r()*4).toFixed(1)}s"/>`;
-const hill=(base,a1,f1,a2,f2,ph,fill)=>{let p=`0,${H}`;for(let x=0;x<=W+20;x+=16)p+=` ${x},${gy-base*k-a1*k*Math.sin(x/(f1*k)+ph)-a2*k*Math.sin(x/(f2*k)+ph*2)}`;return`<polygon points="${p} ${W},${H}" fill="${fill}"/>`};
-o+=hill(86,24,150,10,57,1.3,'#2a4a78')+`<rect x="0" y="${gy-112*k}" width="${W}" height="${70*k}" fill="url(#fog)"/>`+hill(64,19,115,9,43,.4,'#1f3a66')+`<rect x="0" y="${gy-84*k}" width="${W}" height="${56*k}" fill="url(#fog)"/>`+hill(42,16,92,9,37,0,'#173055');
-o+='<g opacity=".78">';for(let x=-10*k;x<W;x+=(44+r()*20)*k){const[h]=house(r,x,gy-8*k,.46*k,['#233a60','#2b4670','#1f3557'][Math.floor(r()*3)],'#16263f',true);o+=h;if(r()<.6)o+=pine(r,x+60*k,gy-6*k,.38*k,false)}o+=`</g><rect x="0" y="${gy-36*k}" width="${W}" height="${44*k}" fill="url(#fog)"/>`;
-const body=['#c9684a','#d9a441','#4f8a6b','#5a79b8','#b9516b','#8d6bb0'];
-for(let x=-14*k,i=0;x<W;i++){const[h,w]=house(r,x,gy+4*k,k*(.78+r()*.16),body[i%6],['#4a2c2a','#2c3e50','#3b2f2f'][i%3],false);o+=h;if(i%2===0)o+=lamp(x+w+12*k,gy+10*k,k*.9);x+=w+(10+r()*10)*k}
-o+=`<path d="M0 ${gy+2*k}`;for(let x=0;x<=W+30;x+=30)o+=` Q${x+8} ${gy-6*k} ${x+30} ${gy+2*k}`;o+=` V${H} H0Z" fill="url(#sg)"/>`;
-o+=`<path d="M${W*.38} ${H} Q${W*.5} ${H*.84} ${W*.62} ${H}" fill="none" stroke="#d3e2f0" stroke-width="${22*k}" opacity=".5"/>`;
-for(let i=0;i<14;i++)o+=`<circle class="st" cx="${r()*W}" cy="${gy+8*k+r()*(H-gy-10*k)}" r="${1.2*k}" fill="#fff" style="animation-delay:${(r()*3).toFixed(1)}s"/>`;
-o+=pine(r,W*.045,H*.97,.95*k,true)+pine(r,W*.955,H*.97,.85*k,true)+snowman(W*.865,H*.94,k*1.05)+gifts(W*.15,H*.965,k);
-const G=[[],[],[]],WN=[[],[]],ST=[[],[]];let q=0;
-o=o.replace(/<circle class="bl b(\d)" ([^>]*?)\/>/g,(m,n,rest)=>(G[n].push(`<circle ${rest}/>`),''));
-o=o.replace(/<rect class="wn" (.*?) style="[^"]*"\/>/g,(m,rest)=>(WN[q++%2].push(`<rect ${rest}/>`),''));
-o=o.replace(/<circle class="st" (.*?) style="[^"]*"\/>/g,(m,rest)=>(ST[q++%2].push(`<circle ${rest}/>`),''));
-o+=G.map((a,i)=>`<g class="bl b${i}">${a.join('')}</g>`).join('')+WN.map((a,i)=>`<g class="wn" style="animation-delay:${i*1.4}s">${a.join('')}</g>`).join('')+ST.map((a,i)=>`<g class="st" style="animation-delay:${i*1.5}s">${a.join('')}</g>`).join('');
-box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf2fa"/><stop offset="1" stop-color="#b9cfe4"/></linearGradient><linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cdf0" stop-opacity="0"/><stop offset="1" stop-color="#a9cdf0" stop-opacity=".4"/></linearGradient><radialGradient id="bloom"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".6"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient></defs>${o}</svg>`}
-(window.requestIdleCallback||setTimeout)(draw,{timeout:700});const xm=box.parentElement;new IntersectionObserver(e=>xm.classList.toggle('paused',!e[0].isIntersecting)).observe(xm);document.addEventListener('visibilitychange',()=>xm.classList.toggle('paused',document.hidden));let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(draw,150)})})();
+
 document.addEventListener('click',e=>{if(e.target.closest('#grp button,#nav button,#top button'))navigator.vibrate&&navigator.vibrate(8)});
 /* العروض بعداد وقت (من صفحة Offers في الشيت) */
 let OFF=[],offDelta=0,OFFERR=false;
